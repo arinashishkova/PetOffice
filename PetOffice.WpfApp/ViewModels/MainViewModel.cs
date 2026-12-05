@@ -181,12 +181,14 @@ namespace PetOffice.WpfApp.ViewModels
             [FromKeyedServices("json")] IWorldStorage jsonStorage,
             [FromKeyedServices("xml")] IWorldStorage xmlStorage,
             [FromKeyedServices("localdb")] IWorldStorage localDbStorage,
-            IFileDialogService fileDialogService)
+            IFileDialogService fileDialogService,
+            DatabaseStorageInfo databaseStorageInfo)
         {
             this.jsonStorage = jsonStorage;
             this.xmlStorage = xmlStorage;
             this.localDbStorage = localDbStorage;
             this.fileDialogService = fileDialogService;
+            this.databaseStorageInfo = databaseStorageInfo;
 
             AddCommand = new RelayCommand(AddPet, CanAddPet);
             RemoveCommand = new RelayCommand(RemoveSelectedPet, () => SelectedPet is not null);

@@ -1,6 +1,9 @@
-﻿using System.Windows;
+﻿
+using System.Windows;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PetOffice.Core.Persistence;
+using PetOffice.WpfApp.Data;
 using PetOffice.WpfApp.Services;
 using PetOffice.WpfApp.Services.Storage;
 using PetOffice.WpfApp.ViewModels;
@@ -15,8 +18,14 @@ namespace PetOffice.WpfApp
         {
             base.OnStartup(e);
 
+            // Use EF Core by default, or ADO.NET when requested.
+            bool useAdoNet = e.Args.Contains(
+                "--ado",
+                StringComparer.OrdinalIgnoreCase);
+
             ServiceCollection services = new();
-            ConfigureServices(services);
+
+            ConfigureServices(services, useAdoNet);
 
             serviceProvider = services.BuildServiceProvider();
 
@@ -24,11 +33,39 @@ namespace PetOffice.WpfApp
             MainWindow.Show();
         }
 
-        private static void ConfigureServices(IServiceCollection services)
+        private static void ConfigureServices(
+            IServiceCollection services,
+            bool useAdoNet)
         {
-            services.AddKeyedSingleton<IWorldStorage, JsonWorldStorage>("json");
-            services.AddKeyedSingleton<IWorldStorage, XmlWorldStorage>("xml");
-            services.AddKeyedSingleton<IWorldStorage, LocalDbWorldStorage>("localdb");
+            // Register the existing file-based storage implementations.
+            services.AddKeyedSingleton<IWorldStorage, JsonWorldStorage>(
+                "json");
+
+            services.AddKeyedSingleton<IWorldStorage, XmlWorldStorage>(
+                "xml");
+
+            // Select the database implementation at application startup.
+            if (useAdoNet)
+            {
+                services.AddKeyedSingleton<IWorldStorage, LocalDbWorldStorage>(
+                    "localdb");
+
+                services.AddSingleton(
+                    new DatabaseStorageInfo("ADO.NET", "PetOfficeDb"));
+            }
+            else
+            {
+                // Register a factory instead of a long-lived DbContext.
+                services.AddDbContextFactory<PetOfficeDbContext>(options =>
+                    options.UseSqlServer(
+                        DatabaseSettings.EfConnectionString));
+
+                services.AddKeyedSingleton<IWorldStorage, EfCoreWorldStorage>(
+                    "localdb");
+
+                services.AddSingleton(
+                    new DatabaseStorageInfo("EF Core", "PetOfficeEfDb"));
+            }
 
             services.AddSingleton<IFileDialogService, WpfFileDialogService>();
 

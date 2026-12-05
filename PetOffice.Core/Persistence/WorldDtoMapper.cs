@@ -1,4 +1,5 @@
-﻿using PetOffice.Core.Models;
+﻿
+using PetOffice.Core.Models;
 using PetOffice.Core.Persistence.Dto;
 
 namespace PetOffice.Core.Persistence
@@ -20,32 +21,50 @@ namespace PetOffice.Core.Persistence
             return world;
         }
 
-        public static RestoredWorld FromDto(WorldDto world)
+        // Validate and restore all pets without modifying repositories.
+        public static IReadOnlyList<OfficePet> RestorePets(WorldDto world)
         {
             ArgumentNullException.ThrowIfNull(world);
 
             if (world.Pets is null)
             {
-                throw new InvalidDataException("World does not contain a pets collection.");
+                throw new InvalidDataException(
+                    "World does not contain a pets collection.");
             }
 
-            RestoredWorld result = new();
+            List<OfficePet> pets = new();
             HashSet<Guid> ids = new();
 
             foreach (PetDto dto in world.Pets)
             {
-                if (!ids.Add(dto.Id))
+                if (dto is null)
                 {
-                    throw new InvalidDataException($"Duplicate pet ID: {dto.Id}");
+                    throw new InvalidDataException("Pet data is missing.");
                 }
 
+                if (!ids.Add(dto.Id))
+                {
+                    throw new InvalidDataException(
+                        $"Duplicate pet ID: {dto.Id}");
+                }
 
                 OfficePet pet = PetDtoMapper.FromDto(dto);
 
-                // Validate the repository before adding the restored pet.
                 EnsureRepository(dto, pet.GetType().Name);
 
-                // Distribute restored pets into their typed collections.
+                pets.Add(pet);
+            }
+
+            return pets;
+        }
+
+        // Restore the world and distribute pets into typed collections.
+        public static RestoredWorld FromDto(WorldDto world)
+        {
+            RestoredWorld result = new();
+
+            foreach (OfficePet pet in RestorePets(world))
+            {
                 switch (pet)
                 {
                     case CatManager cat:
@@ -80,17 +99,23 @@ namespace PetOffice.Core.Persistence
                         throw new InvalidDataException(
                             $"Unsupported pet type: {pet.GetType().Name}");
                 }
-
             }
 
             return result;
         }
 
-        private static void EnsureRepository(PetDto dto, string expectedRepository)
+        // Ensure that the persisted repository matches the pet type.
+        private static void EnsureRepository(
+            PetDto dto,
+            string expectedRepository)
         {
-            if (!string.Equals(dto.RepositoryName, expectedRepository, StringComparison.Ordinal))
+            if (!string.Equals(
+                dto.RepositoryName,
+                expectedRepository,
+                StringComparison.Ordinal))
             {
-                throw new InvalidDataException($"Pet '{dto.Name}' belongs to an invalid repository.");
+                throw new InvalidDataException(
+                    $"Pet '{dto.Name}' belongs to an invalid repository.");
             }
         }
     }

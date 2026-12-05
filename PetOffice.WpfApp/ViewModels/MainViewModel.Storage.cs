@@ -12,7 +12,9 @@ namespace PetOffice.WpfApp.ViewModels
         private readonly IWorldStorage xmlStorage;
         private readonly IWorldStorage localDbStorage;
         private readonly IFileDialogService fileDialogService;
+        private readonly DatabaseStorageInfo databaseStorageInfo;
 
+        public string DatabaseStorageDescription => databaseStorageInfo.Description;
         private string storageStatus = "No storage operation yet.";
 
         public AsyncCommand SaveJsonCommand { get; private set; } = null!;
@@ -56,7 +58,7 @@ namespace PetOffice.WpfApp.ViewModels
                 ".xml");
 
             StorageOption localDb = new(
-                "LocalDB",
+                $"LocalDB ({databaseStorageInfo.ProviderName})",
                 localDbStorage);
 
             SaveJsonCommand = new AsyncCommand(() => SaveAsync(json));

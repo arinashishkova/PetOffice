@@ -161,6 +161,13 @@
                     <TextBlock Text="LocalDB" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,5"/>
                     <TextBlock Text="Save or restore the complete office state using SQL Server LocalDB." Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,14"/>
 
+                    <TextBlock Text="{Binding DatabaseStorageDescription}"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,12"/>
+                    
                     <StackPanel Orientation="Horizontal">
                         <Button Style="{StaticResource StorageSaveButtonStyle}" Command="{Binding SaveLocalDbCommand}" MinWidth="160" Margin="0,0,10,0">
                             <StackPanel Orientation="Horizontal">
