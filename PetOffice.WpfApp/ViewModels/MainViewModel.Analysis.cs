@@ -36,12 +36,7 @@ namespace PetOffice.WpfApp.ViewModels
         public string SelectedWorkload
         {
             get => selectedWorkload;
-            set
-            {
-                if (selectedWorkload == value) return;
-                selectedWorkload = value;
-                OnPropertyChanged();
-            }
+            set => SetProperty(ref selectedWorkload, value);
         }
 
         public bool IsAnalysisRunning
@@ -49,9 +44,7 @@ namespace PetOffice.WpfApp.ViewModels
             get => isAnalysisRunning;
             private set
             {
-                if (isAnalysisRunning == value) return;
-                isAnalysisRunning = value;
-                OnPropertyChanged();
+                if (!SetProperty(ref isAnalysisRunning, value)) return;
 
                 RunAnalysisCommand.RaiseCanExecuteChanged();
                 CancelAnalysisCommand.RaiseCanExecuteChanged();
@@ -62,48 +55,28 @@ namespace PetOffice.WpfApp.ViewModels
         public string SequentialTotalTimeText
         {
             get => sequentialTotalTimeText;
-            private set
-            {
-                if (sequentialTotalTimeText == value) return;
-                sequentialTotalTimeText = value;
-                OnPropertyChanged();
-            }
+            private set => SetProperty(ref sequentialTotalTimeText, value);
         }
 
         public string ParallelTotalTimeText
         {
             get => parallelTotalTimeText;
-            private set
-            {
-                if (parallelTotalTimeText == value) return;
-                parallelTotalTimeText = value;
-                OnPropertyChanged();
-            }
+            private set => SetProperty(ref parallelTotalTimeText, value);
         }
 
         public string ResultsComparisonText
         {
             get => resultsComparisonText;
-            private set
-            {
-                if (resultsComparisonText == value) return;
-                resultsComparisonText = value;
-                OnPropertyChanged();
-            }
+            private set => SetProperty(ref resultsComparisonText, value);
         }
 
         public string AnalysisWarningText
         {
             get => analysisWarningText;
-            private set
-            {
-                if (analysisWarningText == value) return;
-                analysisWarningText = value;
-                OnPropertyChanged();
-            }
+            private set => SetProperty(ref analysisWarningText, value);
         }
 
-        // Creates the commands used by the Vol.3 analysis section
+        // Creates the commands used by the analysis section.
         private void InitializeAnalysis()
         {
             RunAnalysisCommand = new AsyncCommand(

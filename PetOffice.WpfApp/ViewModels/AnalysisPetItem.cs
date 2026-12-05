@@ -11,24 +11,11 @@ namespace PetOffice.WpfApp.ViewModels
         public bool IsSelected
         {
             get => isSelected;
-
-            set
-            {
-                if (isSelected == value)
-                {
-                    return;
-                }
-
-                isSelected = value;
-                OnPropertyChanged();
-            }
+            set => SetProperty(ref isSelected, value);
         }
 
-        public string DisplayName =>
-            Pet.DisplayName;
-
-        public string Name =>
-            Pet.Name;
+        public string DisplayName => Pet.DisplayName;
+        public string Name => Pet.Name;
 
         public string Role =>
             Pet switch
@@ -46,27 +33,13 @@ namespace PetOffice.WpfApp.ViewModels
         public string? IconPath =>
             Pet switch
             {
-                CatManager =>
-                    "/PetOffice.WpfApp;component/Assets/cat.png",
-
-                DogIntern =>
-                    "/PetOffice.WpfApp;component/Assets/dog.png",
-
-                HamsterIT =>
-                    "/PetOffice.WpfApp;component/Assets/hamster.png",
-
-                ParrotReceptionist =>
-                    "/PetOffice.WpfApp;component/Assets/parrot.png",
-
-                RabbitAccountant =>
-                    "/PetOffice.WpfApp;component/Assets/rabbit.png",
-
-                RaccoonBarista =>
-                    "/PetOffice.WpfApp;component/Assets/raccoon.png",
-
-                OwlSysAdmin =>
-                    "/PetOffice.WpfApp;component/Assets/owl.png",
-
+                CatManager => "/PetOffice.WpfApp;component/Assets/cat.png",
+                DogIntern => "/PetOffice.WpfApp;component/Assets/dog.png",
+                HamsterIT => "/PetOffice.WpfApp;component/Assets/hamster.png",
+                ParrotReceptionist => "/PetOffice.WpfApp;component/Assets/parrot.png",
+                RabbitAccountant => "/PetOffice.WpfApp;component/Assets/rabbit.png",
+                RaccoonBarista => "/PetOffice.WpfApp;component/Assets/raccoon.png",
+                OwlSysAdmin => "/PetOffice.WpfApp;component/Assets/owl.png",
                 _ => null
             };
 

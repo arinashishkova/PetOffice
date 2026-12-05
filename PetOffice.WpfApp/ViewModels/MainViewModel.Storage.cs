@@ -1,5 +1,4 @@
-﻿
-using PetOffice.Core.Models;
+﻿using PetOffice.Core.Models;
 using PetOffice.Core.Persistence;
 using PetOffice.Core.Persistence.Dto;
 using PetOffice.WpfApp.Services;
@@ -30,17 +29,7 @@ namespace PetOffice.WpfApp.ViewModels
         public string StorageStatus
         {
             get => storageStatus;
-
-            private set
-            {
-                if (storageStatus == value)
-                {
-                    return;
-                }
-
-                storageStatus = value;
-                OnPropertyChanged();
-            }
+            private set => SetProperty(ref storageStatus, value);
         }
 
         // Configure each storage provider and connect it to the UI commands.
@@ -157,7 +146,6 @@ namespace PetOffice.WpfApp.ViewModels
             return WorldDtoMapper.ToDto(GetAllPets());
         }
 
-
         // Validate the complete snapshot before replacing the current world.
         private void ApplyWorldDto(WorldDto world)
         {
@@ -176,6 +164,5 @@ namespace PetOffice.WpfApp.ViewModels
             UpdateSelectedPetState();
             UpdateCommandStates();
         }
-
     }
 }
