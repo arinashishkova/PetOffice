@@ -1,34 +1,27 @@
-﻿using System.IO;
+﻿
+using System.IO;
 using PetOffice.Core.Persistence;
 using PetOffice.Core.Persistence.Dto;
 using PetOffice.WpfApp.Services;
-
 
 namespace PetOffice.WpfApp.ViewModels
 {
     public partial class MainViewModel
     {
         private readonly IWorldStorage jsonStorage;
-
         private readonly IWorldStorage xmlStorage;
-
         private readonly IWorldStorage localDbStorage;
-
         private readonly IFileDialogService fileDialogService;
 
-        private string storageStatus =
-            "No storage operation yet.";
+        private string storageStatus = "No storage operation yet.";
 
         public AsyncCommand SaveJsonCommand { get; private set; } = null!;
-
         public AsyncCommand LoadJsonCommand { get; private set; } = null!;
 
         public AsyncCommand SaveXmlCommand { get; private set; } = null!;
-
         public AsyncCommand LoadXmlCommand { get; private set; } = null!;
 
         public AsyncCommand SaveLocalDbCommand { get; private set; } = null!;
-
         public AsyncCommand LoadLocalDbCommand { get; private set; } = null!;
 
         public string StorageStatus
@@ -43,241 +36,139 @@ namespace PetOffice.WpfApp.ViewModels
                 }
 
                 storageStatus = value;
-
                 OnPropertyChanged();
             }
         }
 
+        // Configure each storage provider and connect it to the UI commands.
         private void InitializeStorage()
         {
-            SaveJsonCommand =
-                new AsyncCommand(SaveJsonAsync);
+            StorageOption json = new(
+                "JSON",
+                jsonStorage,
+                "JSON files (*.json)|*.json",
+                ".json");
 
-            LoadJsonCommand =
-                new AsyncCommand(LoadJsonAsync);
+            StorageOption xml = new(
+                "XML",
+                xmlStorage,
+                "XML files (*.xml)|*.xml",
+                ".xml");
 
-            SaveXmlCommand =
-                new AsyncCommand(SaveXmlAsync);
+            StorageOption localDb = new(
+                "LocalDB",
+                localDbStorage);
 
-            LoadXmlCommand =
-                new AsyncCommand(LoadXmlAsync);
+            SaveJsonCommand = new AsyncCommand(() => SaveAsync(json));
+            LoadJsonCommand = new AsyncCommand(() => LoadAsync(json));
 
-            SaveLocalDbCommand =
-                new AsyncCommand(SaveLocalDbAsync);
+            SaveXmlCommand = new AsyncCommand(() => SaveAsync(xml));
+            LoadXmlCommand = new AsyncCommand(() => LoadAsync(xml));
 
-            LoadLocalDbCommand =
-                new AsyncCommand(LoadLocalDbAsync);
+            SaveLocalDbCommand = new AsyncCommand(() => SaveAsync(localDb));
+            LoadLocalDbCommand = new AsyncCommand(() => LoadAsync(localDb));
         }
 
-        private async Task SaveJsonAsync()
+        // Save the current world using the selected storage implementation.
+        private async Task SaveAsync(StorageOption option)
         {
-            string? path =
-                fileDialogService.GetSaveFilePath(
-                    "JSON files (*.json)|*.json",
-                    ".json");
-
-            if (path is null)
-            {
-                StorageStatus =
-                    "JSON save cancelled.";
-
-                return;
-            }
-
             try
             {
-                WorldDto world =
-                    CreateWorldDto();
+                string? path = GetStoragePath(option, isSaving: true);
 
-                await jsonStorage.SaveAsync(
-                    world,
-                    path);
+                if (path is null)
+                {
+                    StorageStatus = $"{option.Name} save cancelled.";
+                    return;
+                }
 
-                StorageStatus =
-                    $"JSON saved successfully: {Path.GetFileName(path)}";
+                WorldDto world = CreateWorldDto();
+
+                await option.Storage.SaveAsync(world, path);
+
+                StorageStatus = GetSuccessMessage(
+                    option, "saved", path);
             }
             catch (Exception ex)
             {
-                StorageStatus =
-                    $"JSON save failed: {ex.Message}";
+                StorageStatus = $"{option.Name} save failed: {ex.Message}";
             }
         }
 
-        private async Task LoadJsonAsync()
+        // Load and validate the world before replacing the current office.
+        private async Task LoadAsync(StorageOption option)
         {
-            string? path =
-                fileDialogService.GetOpenFilePath(
-                    "JSON files (*.json)|*.json");
-
-            if (path is null)
-            {
-                StorageStatus =
-                    "JSON load cancelled.";
-
-                return;
-            }
-
             try
             {
-                WorldDto world =
-                    await jsonStorage.LoadAsync(path);
+                string? path = GetStoragePath(option, isSaving: false);
+
+                if (path is null)
+                {
+                    StorageStatus = $"{option.Name} load cancelled.";
+                    return;
+                }
+
+                WorldDto world = await option.Storage.LoadAsync(path);
 
                 ApplyWorldDto(world);
 
-                StorageStatus =
-                    $"JSON loaded successfully: {Path.GetFileName(path)}";
+                StorageStatus = GetSuccessMessage(
+                    option, "loaded", path);
             }
             catch (Exception ex)
             {
-                StorageStatus =
-                    $"JSON load failed: {ex.Message}";
+                StorageStatus = $"{option.Name} load failed: {ex.Message}";
             }
         }
 
-        private async Task SaveXmlAsync()
+        // Database storage does not require a file dialog.
+        private string? GetStoragePath(StorageOption option, bool isSaving)
         {
-            string? path =
-                fileDialogService.GetSaveFilePath(
-                    "XML files (*.xml)|*.xml",
-                    ".xml");
-
-            if (path is null)
+            if (!option.RequiresFile)
             {
-                StorageStatus =
-                    "XML save cancelled.";
-
-                return;
+                return string.Empty;
             }
 
-            try
-            {
-                WorldDto world =
-                    CreateWorldDto();
-
-                await xmlStorage.SaveAsync(
-                    world,
-                    path);
-
-                StorageStatus =
-                    $"XML saved successfully: {Path.GetFileName(path)}";
-            }
-            catch (Exception ex)
-            {
-                StorageStatus =
-                    $"XML save failed: {ex.Message}";
-            }
+            return isSaving
+                ? fileDialogService.GetSaveFilePath(
+                    option.Filter!,
+                    option.Extension!)
+                : fileDialogService.GetOpenFilePath(
+                    option.Filter!);
         }
 
-        private async Task LoadXmlAsync()
+        // Include the file name only for file-based storage.
+        private static string GetSuccessMessage(
+            StorageOption option,
+            string operation,
+            string path)
         {
-            string? path =
-                fileDialogService.GetOpenFilePath(
-                    "XML files (*.xml)|*.xml");
-
-            if (path is null)
-            {
-                StorageStatus =
-                    "XML load cancelled.";
-
-                return;
-            }
-
-            try
-            {
-                WorldDto world =
-                    await xmlStorage.LoadAsync(path);
-
-                ApplyWorldDto(world);
-
-                StorageStatus =
-                    $"XML loaded successfully: {Path.GetFileName(path)}";
-            }
-            catch (Exception ex)
-            {
-                StorageStatus =
-                    $"XML load failed: {ex.Message}";
-            }
+            return option.RequiresFile
+                ? $"{option.Name} {operation} successfully: {Path.GetFileName(path)}"
+                : $"{option.Name} {operation} successfully.";
         }
 
-        private async Task SaveLocalDbAsync()
-        {
-            try
-            {
-                WorldDto world =
-                    CreateWorldDto();
-
-                await localDbStorage.SaveAsync(
-                    world,
-                    string.Empty);
-
-                StorageStatus =
-                    "LocalDB saved successfully.";
-            }
-            catch (Exception ex)
-            {
-                StorageStatus =
-                    $"LocalDB save failed: {ex.Message}";
-            }
-        }
-
-        private async Task LoadLocalDbAsync()
-        {
-            try
-            {
-                WorldDto world =
-                    await localDbStorage.LoadAsync(
-                        string.Empty);
-
-                ApplyWorldDto(world);
-
-                StorageStatus =
-                    "LocalDB loaded successfully.";
-            }
-            catch (Exception ex)
-            {
-                StorageStatus =
-                    $"LocalDB load failed: {ex.Message}";
-            }
-        }
-
-        // creates a snapshot of the current office for storage
+        // Create a snapshot of the current office for storage.
         private WorldDto CreateWorldDto()
         {
-            return WorldDtoMapper.ToDto(
-                GetAllPets());
+            return WorldDtoMapper.ToDto(GetAllPets());
         }
 
-        // validates the loaded world first,
-        // then replaces all repositories
-        private void ApplyWorldDto(
-            WorldDto world)
+        // Validate the entire world before replacing existing repositories.
+        private void ApplyWorldDto(WorldDto world)
         {
-            RestoredWorld restored =
-                WorldDtoMapper.FromDto(world);
+            RestoredWorld restored = WorldDtoMapper.FromDto(world);
 
-            // only after successful validation
-            // do we replace the current office
-            catRepository.ReplaceAll(
-                restored.Cats);
+            // Replace repositories only after successful validation.
+            catRepository.ReplaceAll(restored.Cats);
+            dogRepository.ReplaceAll(restored.Dogs);
+            hamsterRepository.ReplaceAll(restored.Hamsters);
+            parrotRepository.ReplaceAll(restored.Parrots);
+            rabbitRepository.ReplaceAll(restored.Rabbits);
+            raccoonRepository.ReplaceAll(restored.Raccoons);
+            owlRepository.ReplaceAll(restored.Owls);
 
-            dogRepository.ReplaceAll(
-                restored.Dogs);
-
-            hamsterRepository.ReplaceAll(
-                restored.Hamsters);
-
-            parrotRepository.ReplaceAll(
-                restored.Parrots);
-
-            rabbitRepository.ReplaceAll(
-                restored.Rabbits);
-
-            raccoonRepository.ReplaceAll(
-                restored.Raccoons);
-
-            owlRepository.ReplaceAll(
-                restored.Owls);
-
+            // Refresh the UI after restoring the world.
             SelectedPet = null;
 
             RefreshVisiblePets();
