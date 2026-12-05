@@ -39,48 +39,48 @@ namespace PetOffice.Core.Persistence
                     throw new InvalidDataException($"Duplicate pet ID: {dto.Id}");
                 }
 
+
                 OfficePet pet = PetDtoMapper.FromDto(dto);
 
+                // Validate the repository before adding the restored pet.
+                EnsureRepository(dto, pet.GetType().Name);
+
+                // Distribute restored pets into their typed collections.
                 switch (pet)
                 {
                     case CatManager cat:
-                        EnsureRepository(dto, nameof(CatManager));
                         result.Cats.Add(cat);
                         break;
 
                     case DogIntern dog:
-                        EnsureRepository(dto, nameof(DogIntern));
                         result.Dogs.Add(dog);
                         break;
 
                     case HamsterIT hamster:
-                        EnsureRepository(dto, nameof(HamsterIT));
                         result.Hamsters.Add(hamster);
                         break;
 
                     case ParrotReceptionist parrot:
-                        EnsureRepository(dto, nameof(ParrotReceptionist));
                         result.Parrots.Add(parrot);
                         break;
 
                     case RabbitAccountant rabbit:
-                        EnsureRepository(dto, nameof(RabbitAccountant));
                         result.Rabbits.Add(rabbit);
                         break;
 
                     case RaccoonBarista raccoon:
-                        EnsureRepository(dto, nameof(RaccoonBarista));
                         result.Raccoons.Add(raccoon);
                         break;
 
                     case OwlSysAdmin owl:
-                        EnsureRepository(dto, nameof(OwlSysAdmin));
                         result.Owls.Add(owl);
                         break;
 
                     default:
-                        throw new InvalidDataException($"Unsupported pet type: {pet.GetType().Name}");
+                        throw new InvalidDataException(
+                            $"Unsupported pet type: {pet.GetType().Name}");
                 }
+
             }
 
             return result;

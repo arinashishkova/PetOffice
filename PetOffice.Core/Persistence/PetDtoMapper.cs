@@ -56,17 +56,11 @@ namespace PetOffice.Core.Persistence
                 throw new InvalidDataException("Repository name is missing.");
             }
 
-            OfficePet pet = dto.Type switch
-            {
-                nameof(CatManager) => new CatManager(dto.Name),
-                nameof(DogIntern) => new DogIntern(dto.Name),
-                nameof(HamsterIT) => new HamsterIT(dto.Name),
-                nameof(ParrotReceptionist) => new ParrotReceptionist(dto.Name),
-                nameof(RabbitAccountant) => new RabbitAccountant(dto.Name),
-                nameof(RaccoonBarista) => new RaccoonBarista(dto.Name),
-                nameof(OwlSysAdmin) => new OwlSysAdmin(dto.Name),
-                _ => throw new InvalidDataException($"Unknown pet type: {dto.Type}")
-            };
+            // Resolve the saved pet type using the central registry.
+            PetTypeInfo petType = PetTypes.Find(dto.Type)
+                ?? throw new InvalidDataException($"Unknown pet type: {dto.Type}");
+
+            OfficePet pet = petType.Create(dto.Name);
 
             pet.RestoreState(
                 dto.Id,

@@ -20,17 +20,16 @@ namespace PetOffice.WpfApp.ViewModels
         private readonly Repository<RaccoonBarista> raccoonRepository = new();
         private readonly Repository<OwlSysAdmin> owlRepository = new();
 
-        private string selectedRepository = "CatManager";
+        private string selectedRepository = PetTypes.All[0].Name;
         private OfficePet? selectedPet;
         private string newPetName = "";
         private string searchText = "";
         private string selectedSortOption = "Name A-Z";
 
-        public ObservableCollection<string> RepositoryNames { get; } = new()
-        {
-            "CatManager", "DogIntern", "HamsterIT", "ParrotReceptionist",
-            "RabbitAccountant", "RaccoonBarista", "OwlSysAdmin"
-        };
+
+        // Populate the pet type selector from the central registry.
+        public ObservableCollection<string> RepositoryNames { get; } =
+            new(PetTypes.All.Select(type => type.Name));
 
         public ObservableCollection<string> SortOptions { get; } = new()
         {
