@@ -1,8 +1,8 @@
-﻿using System.Collections.ObjectModel;
-using System.Collections.Specialized;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Data;
 using PetOffice.Core.Models;
+using PetOffice.WpfApp.Presentation;
 
 namespace PetOffice.WpfApp.ViewModels
 {
@@ -32,7 +32,6 @@ namespace PetOffice.WpfApp.ViewModels
         int Count,
         bool IsSelected);
 
-
     public partial class MainViewModel
     {
         private readonly ObservableCollection<PetGroupFilterItem> groupFilters = new();
@@ -46,7 +45,6 @@ namespace PetOffice.WpfApp.ViewModels
 
         private ICollectionView? filteredPetsView;
         private bool petFiltersInitialized;
-
 
         public ObservableCollection<PetGroupFilterItem> GroupFilters
         {
@@ -83,7 +81,6 @@ namespace PetOffice.WpfApp.ViewModels
         public RelayCommand<OfficeGroupFilterItem> ToggleOfficeGroupFilterCommand =>
             toggleOfficeGroupFilterCommand ??= new RelayCommand<OfficeGroupFilterItem>(ToggleOfficeGroupFilter);
 
-
         private void EnsurePetFiltersInitialized()
         {
             if (petFiltersInitialized) return;
@@ -91,12 +88,10 @@ namespace PetOffice.WpfApp.ViewModels
 
             filteredPetsView = CollectionViewSource.GetDefaultView(VisiblePets);
             filteredPetsView.Filter = PetMatchesFilters;
-            VisiblePets.CollectionChanged += VisiblePets_CollectionChanged;
 
             RefreshGroupFilters();
             RefreshOfficeGroupFilters();
         }
-
 
         private bool PetMatchesFilters(object item)
         {
@@ -113,7 +108,6 @@ namespace PetOffice.WpfApp.ViewModels
             return matchesType && matchesOfficeGroup;
         }
 
-
         private void ToggleGroupFilter(PetGroupFilterItem? item)
         {
             if (item is null) return;
@@ -124,7 +118,6 @@ namespace PetOffice.WpfApp.ViewModels
             }
 
             SelectedPet = null;
-
             RefreshGroupFilters();
             filteredPetsView?.Refresh();
         }
@@ -139,18 +132,23 @@ namespace PetOffice.WpfApp.ViewModels
             }
 
             SelectedPet = null;
-
             RefreshOfficeGroupFilters();
             filteredPetsView?.Refresh();
         }
 
-
-        private void VisiblePets_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        // Rebuild filter counts only when the world membership changes.
+        private void RefreshWorldFilters()
         {
-            RefreshGroupFilters();
-            RefreshOfficeGroupFilters();
+            if (petFiltersInitialized)
+            {
+                RefreshGroupFilters();
+                RefreshOfficeGroupFilters();
+            }
+            else
+            {
+                OnPropertyChanged(nameof(TotalPetsCount));
+            }
         }
-
 
         private void RefreshGroupFilters()
         {
@@ -159,35 +157,27 @@ namespace PetOffice.WpfApp.ViewModels
                 .ToDictionary(group => group.Key, group => group.Count());
 
             selectedGroupFilters.RemoveWhere(typeName => !counts.ContainsKey(typeName));
-
-            var definitions = new[]
-            {
-                new { TypeName = nameof(CatManager), DisplayName = "Cats", IconPath = "/PetOffice.WpfApp;component/Assets/cat.png" },
-                new { TypeName = nameof(DogIntern), DisplayName = "Dogs", IconPath = "/PetOffice.WpfApp;component/Assets/dog.png" },
-                new { TypeName = nameof(HamsterIT), DisplayName = "Hamsters", IconPath = "/PetOffice.WpfApp;component/Assets/hamster.png" },
-                new { TypeName = nameof(ParrotReceptionist), DisplayName = "Parrots", IconPath = "/PetOffice.WpfApp;component/Assets/parrot.png" },
-                new { TypeName = nameof(RabbitAccountant), DisplayName = "Rabbits", IconPath = "/PetOffice.WpfApp;component/Assets/rabbit.png" },
-                new { TypeName = nameof(RaccoonBarista), DisplayName = "Raccoons", IconPath = "/PetOffice.WpfApp;component/Assets/raccoon.png" },
-                new { TypeName = nameof(OwlSysAdmin), DisplayName = "Owls", IconPath = "/PetOffice.WpfApp;component/Assets/owl.png" }
-            };
-
             groupFilters.Clear();
 
-            foreach (var definition in definitions)
+            // Use the central type order and shared visual metadata.
+            foreach (PetTypeInfo type in PetTypes.All)
             {
-                if (!counts.TryGetValue(definition.TypeName, out int count)) continue;
+                if (!counts.TryGetValue(type.Name, out int count) ||
+                    PetVisuals.Find(type.ClrType) is not PetVisualInfo visual)
+                {
+                    continue;
+                }
 
                 groupFilters.Add(new PetGroupFilterItem(
-                    definition.TypeName,
-                    definition.DisplayName,
-                    definition.IconPath,
+                    type.Name,
+                    visual.FilterName,
+                    visual.IconPath,
                     count,
-                    selectedGroupFilters.Contains(definition.TypeName)));
+                    selectedGroupFilters.Contains(type.Name)));
             }
 
             OnPropertyChanged(nameof(TotalPetsCount));
         }
-
 
         private void RefreshOfficeGroupFilters()
         {

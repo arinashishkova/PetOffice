@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using Microsoft.Extensions.DependencyInjection;
 using PetOffice.Core.Interfaces;
 using PetOffice.Core.Models;
@@ -142,32 +142,14 @@ namespace PetOffice.WpfApp.ViewModels
         public string SelectedPetName =>
             SelectedPet?.Name ?? "No pet selected";
 
-        public string SelectedPetType => SelectedPet switch
-        {
-            CatManager => "Cat Manager",
-            DogIntern => "Dog Intern",
-            HamsterIT => "Hamster IT",
-            ParrotReceptionist => "Parrot Receptionist",
-            RabbitAccountant => "Rabbit Accountant",
-            RaccoonBarista => "Raccoon Barista",
-            OwlSysAdmin => "Owl SysAdmin",
-            _ => ""
-        };
+        public string SelectedPetType =>
+            PetVisuals.Find(SelectedPet?.GetType())?.Role ?? "";
 
         public string SelectedPetIdText =>
             SelectedPet is null ? "" : $"ID: {SelectedPet.Id:D}";
 
-        public string? SelectedPetIconPath => SelectedPet switch
-        {
-            CatManager => AppIconPaths.Cat,
-            DogIntern => AppIconPaths.Dog,
-            HamsterIT => AppIconPaths.Hamster,
-            ParrotReceptionist => AppIconPaths.Parrot,
-            RabbitAccountant => AppIconPaths.Rabbit,
-            RaccoonBarista => AppIconPaths.Raccoon,
-            OwlSysAdmin => AppIconPaths.Owl,
-            _ => null
-        };
+        public string? SelectedPetIconPath =>
+            PetVisuals.Find(SelectedPet?.GetType())?.IconPath;
 
         public int SelectedPetEnergy => SelectedPet?.Energy ?? 0;
         public string SelectedPetEnergyText => $"{SelectedPet?.Energy ?? 0} / 100";
@@ -211,9 +193,7 @@ namespace PetOffice.WpfApp.ViewModels
             officeWorld.Add(nameof(RaccoonBarista), "Rocky");
             officeWorld.Add(nameof(OwlSysAdmin), "Hoot");
 
-            RefreshVisiblePets();
-            RefreshSummary();
-            RefreshAnalysisPets();
+            RefreshWorldCollections();
         }
 
         // Display grouped reactions received from the office world.
@@ -233,9 +213,7 @@ namespace PetOffice.WpfApp.ViewModels
                 OfficePet pet = officeWorld.Add(SelectedRepository, NewPetName);
                 Log.Insert(0, $"Added: {pet.DisplayName}", pet);
 
-                RefreshVisiblePets();
-                RefreshSummary();
-                RefreshAnalysisPets();
+                RefreshWorldCollections();
 
                 SelectedPet = pet;
                 NewPetName = "";
@@ -257,9 +235,7 @@ namespace PetOffice.WpfApp.ViewModels
             Log.Insert(0, $"Removed: {pet.DisplayName}", pet);
             SelectedPet = null;
 
-            RefreshVisiblePets();
-            RefreshSummary();
-            RefreshAnalysisPets();
+            RefreshWorldCollections();
         }
 
         // Execute pet actions through a shared workflow.
@@ -304,7 +280,16 @@ namespace PetOffice.WpfApp.ViewModels
             }
         }
 
-        // Refresh the displayed state after a successful pet action.
+        // Refresh membership-dependent collections only when pets change.
+        private void RefreshWorldCollections()
+        {
+            RefreshWorldFilters();
+            RefreshVisiblePets();
+            RefreshSummary();
+            RefreshAnalysisPets();
+        }
+
+        // Pet actions change state, not the membership of the office.
         private void RefreshAfterAction(OfficePet pet)
         {
             RefreshVisiblePets();
@@ -312,9 +297,6 @@ namespace PetOffice.WpfApp.ViewModels
 
             UpdateSelectedPetState();
             UpdateCommandStates();
-
-            RefreshSummary();
-            RefreshAnalysisPets();
         }
 
         // Apply search and sorting to the current office pets.

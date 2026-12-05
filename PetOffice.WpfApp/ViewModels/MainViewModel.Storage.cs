@@ -1,4 +1,4 @@
-﻿using PetOffice.Core.Models;
+using PetOffice.Core.Models;
 using PetOffice.Core.Persistence;
 using PetOffice.Core.Persistence.Dto;
 using PetOffice.WpfApp.Services;
@@ -157,9 +157,7 @@ namespace PetOffice.WpfApp.ViewModels
             // Refresh the UI after restoring the world.
             SelectedPet = null;
 
-            RefreshVisiblePets();
-            RefreshSummary();
-            RefreshAnalysisPets();
+            RefreshWorldCollections();
 
             UpdateSelectedPetState();
             UpdateCommandStates();

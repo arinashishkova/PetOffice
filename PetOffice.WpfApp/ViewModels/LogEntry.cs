@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using PetOffice.Core.Models;
+using PetOffice.WpfApp.Presentation;
 
 namespace PetOffice.WpfApp.ViewModels
 {
@@ -39,7 +40,6 @@ namespace PetOffice.WpfApp.ViewModels
         public bool HasPet => !string.IsNullOrWhiteSpace(PetName);
         public bool HasSecondPet => !string.IsNullOrWhiteSpace(SecondPetName);
 
-
         // Plain log entry.
         public LogEntry(string message, DateTime time)
         {
@@ -72,7 +72,6 @@ namespace PetOffice.WpfApp.ViewModels
             Suffix = suffix;
         }
 
-
         // Message produced by one known pet.
         public static LogEntry FromPet(string message, OfficePet pet, DateTime time)
         {
@@ -102,7 +101,6 @@ namespace PetOffice.WpfApp.ViewModels
 
             return new LogEntry(message, time);
         }
-
 
         // Grouped repository reaction.
         // Example: Leonard, Meow (CatManager) welcome Bob (CatManager).
@@ -158,7 +156,6 @@ namespace PetOffice.WpfApp.ViewModels
                 source.Name, sourceType, suffix);
         }
 
-
         // Controls spacing after a pet/class.
         private static string FormatSuffix(string text)
         {
@@ -175,21 +172,10 @@ namespace PetOffice.WpfApp.ViewModels
             return " " + value;
         }
 
-
-        // Color for each pet class.
-        private static string GetPetColor(string petType) => petType switch
-        {
-            "CatManager" => "#9A5B27",
-            "DogIntern" => "#70568F",
-            "HamsterIT" => "#9B6A18",
-            "ParrotReceptionist" => "#3E7653",
-            "RabbitAccountant" => "#A65376",
-            "RaccoonBarista" => "#7A5C40",
-            "OwlSysAdmin" => "#56638C",
-            _ => "#4F5F58"
-        };
+        // Reuse the same visual configuration as the rest of the UI.
+        private static string GetPetColor(string petType) =>
+            PetVisuals.FindByName(petType)?.AccentColor ?? PetVisuals.DefaultAccentColor;
     }
-
 
     public sealed class LogEntryCollection : ObservableCollection<LogEntry>
     {
