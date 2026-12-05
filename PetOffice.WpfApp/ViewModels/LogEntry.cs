@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using PetOffice.Core.Models;
+using PetOffice.WpfApp.Presentation;
 
 namespace PetOffice.WpfApp.ViewModels
 {
@@ -36,23 +37,10 @@ namespace PetOffice.WpfApp.ViewModels
         public string PetColor => GetPetColor(PetType);
         public string SecondPetColor => GetPetColor(SecondPetType);
 
-        public bool HasPet => !string.IsNullOrWhiteSpace(PetName);
-        public bool HasSecondPet => !string.IsNullOrWhiteSpace(SecondPetName);
-
-
         // Plain log entry.
         public LogEntry(string message, DateTime time)
+            : this(message, time, message, "", "", "", "", "", "")
         {
-            Message = message;
-            Time = time;
-
-            Prefix = message;
-            PetName = "";
-            PetType = "";
-            MiddleText = "";
-            SecondPetName = "";
-            SecondPetType = "";
-            Suffix = "";
         }
 
         private LogEntry(
@@ -72,37 +60,31 @@ namespace PetOffice.WpfApp.ViewModels
             Suffix = suffix;
         }
 
-
         // Message produced by one known pet.
         public static LogEntry FromPet(string message, OfficePet pet, DateTime time)
         {
             string type = pet.GetType().Name;
 
-            // Messages containing "Name - Class".
-            int displayNameIndex = message.IndexOf(pet.DisplayName, StringComparison.Ordinal);
+            // Prefer the complete display name, then fall back to the name.
+            string matchedText = pet.DisplayName;
+            int index = message.IndexOf(matchedText, StringComparison.Ordinal);
 
-            if (displayNameIndex >= 0)
+            if (index < 0)
             {
-                string prefix = message[..displayNameIndex];
-                string suffix = FormatSuffix(message[(displayNameIndex + pet.DisplayName.Length)..]);
-
-                return new LogEntry(message, time, prefix, pet.Name, type, "", "", "", suffix);
+                matchedText = pet.Name;
+                index = message.IndexOf(matchedText, StringComparison.Ordinal);
             }
 
-            // Messages containing only the pet name.
-            int nameIndex = message.IndexOf(pet.Name, StringComparison.Ordinal);
-
-            if (nameIndex >= 0)
+            if (index < 0)
             {
-                string prefix = message[..nameIndex];
-                string suffix = FormatSuffix(message[(nameIndex + pet.Name.Length)..]);
-
-                return new LogEntry(message, time, prefix, pet.Name, type, "", "", "", suffix);
+                return new LogEntry(message, time);
             }
 
-            return new LogEntry(message, time);
+            string prefix = message[..index];
+            string suffix = FormatSuffix(message[(index + matchedText.Length)..]);
+
+            return new LogEntry(message, time, prefix, pet.Name, type, "", "", "", suffix);
         }
-
 
         // Grouped repository reaction.
         // Example: Leonard, Meow (CatManager) welcome Bob (CatManager).
@@ -158,7 +140,6 @@ namespace PetOffice.WpfApp.ViewModels
                 source.Name, sourceType, suffix);
         }
 
-
         // Controls spacing after a pet/class.
         private static string FormatSuffix(string text)
         {
@@ -175,21 +156,10 @@ namespace PetOffice.WpfApp.ViewModels
             return " " + value;
         }
 
-
-        // Color for each pet class.
-        private static string GetPetColor(string petType) => petType switch
-        {
-            "CatManager" => "#9A5B27",
-            "DogIntern" => "#70568F",
-            "HamsterIT" => "#9B6A18",
-            "ParrotReceptionist" => "#3E7653",
-            "RabbitAccountant" => "#A65376",
-            "RaccoonBarista" => "#7A5C40",
-            "OwlSysAdmin" => "#56638C",
-            _ => "#4F5F58"
-        };
+        // Reuse the same visual configuration as the rest of the UI.
+        private static string GetPetColor(string petType) =>
+            PetVisuals.FindByName(petType)?.AccentColor ?? PetVisuals.DefaultAccentColor;
     }
-
 
     public sealed class LogEntryCollection : ObservableCollection<LogEntry>
     {

@@ -3,6 +3,33 @@
 
     <!-- IMAGE RESOURCES -->
     <BitmapImage x:Key="FingerprintIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/id_fingerprint.png"/>
+    <BitmapImage x:Key="ActionIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/action.png"/>
+    <BitmapImage x:Key="AddPetIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/add.png"/>
+    <BitmapImage x:Key="BadgeIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/badge.png"/>
+    <BitmapImage x:Key="CatIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/cat.png"/>
+    <BitmapImage x:Key="CoffeeIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/coffee-cup.png"/>
+    <BitmapImage x:Key="CpuLargeIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/cpu_large.png"/>
+    <BitmapImage x:Key="CpuMediumIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/cpu_medium.png"/>
+    <BitmapImage x:Key="CpuSmallIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/cpu_small.png"/>
+    <BitmapImage x:Key="DogIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/dog.png"/>
+    <BitmapImage x:Key="EnergyIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/energy.png"/>
+    <BitmapImage x:Key="FixIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/fix.png"/>
+    <BitmapImage x:Key="HamsterIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/hamster.png"/>
+    <BitmapImage x:Key="LogIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/log.png"/>
+    <BitmapImage x:Key="OwlIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/owl.png"/>
+    <BitmapImage x:Key="ParrotIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/parrot.png"/>
+    <BitmapImage x:Key="PetNameIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/pet_name.png"/>
+    <BitmapImage x:Key="RabbitIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/rabbit.png"/>
+    <BitmapImage x:Key="RaccoonIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/raccoon.png"/>
+    <BitmapImage x:Key="RemoveIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/remove.png"/>
+    <BitmapImage x:Key="RestoreIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/restore.png"/>
+    <BitmapImage x:Key="TalkIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/speech-bubble.png"/>
+    <BitmapImage x:Key="StorageLoadIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/storage_load.png"/>
+    <BitmapImage x:Key="StorageSaveIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/storage_save.png"/>
+    <BitmapImage x:Key="StorageStatusIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/storage_status.png"/>
+    <BitmapImage x:Key="StorageIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/storage_storage.png"/>
+    <BitmapImage x:Key="TotalOfficeIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/total_office.png"/>
+    <BitmapImage x:Key="WorkIcon" UriSource="pack://application:,,,/PetOffice.WpfApp;component/Assets/work.png"/>
 
     <!-- ========================================================= -->
     <!-- FONT                                                      -->
@@ -63,20 +90,11 @@
     <SolidColorBrush x:Key="LogItemSelectedBrush" Color="#DFF1E6"/>
 
 
-    <!-- CPU ANALYSIS SELECTION -->
+    <!-- CPU ANALYSIS SELECTION AND REPORTS -->
+    <SolidColorBrush x:Key="AnalysisControlBorderBrush" Color="#D5DCE8"/>
+    <SolidColorBrush x:Key="AnalysisReportBorderBrush" Color="#D7DCE8"/>
     <SolidColorBrush x:Key="AnalysisRowHoverBrush" Color="#EFF1F9"/>
     <SolidColorBrush x:Key="AnalysisRowSelectedBrush" Color="#E1E5F3"/>
-
-
-    <!-- ========================================================= -->
-    <!-- TABS                                                      -->
-    <!-- ========================================================= -->
-    <SolidColorBrush x:Key="TabBackgroundBrush" Color="#F2F4F7"/>
-    <SolidColorBrush x:Key="TabBorderBrush" Color="#E0E4E8"/>
-    <SolidColorBrush x:Key="TabHoverBrush" Color="#ECEFF3"/>
-    <SolidColorBrush x:Key="TabSelectedBrush" Color="#E2DDF5"/>
-    <SolidColorBrush x:Key="TabSelectedBorderBrush" Color="#CEC5EA"/>
-    <SolidColorBrush x:Key="TabSelectedTextBrush" Color="#4F4775"/>
 
 
     <!-- ========================================================= -->
@@ -128,8 +146,8 @@
         <Setter Property="Margin" Value="1,4,0,0"/>
     </Style>
 
-    <Thickness x:Key="PageContentMargin">28</Thickness>
-    <Thickness x:Key="PageHeaderMargin">0,0,0,20</Thickness>
+    <Thickness x:Key="PageContentMargin">18</Thickness>
+    <Thickness x:Key="PageHeaderMargin">0,0,0,12</Thickness>
 
 
     <!-- ========================================================= -->
@@ -139,6 +157,6 @@
     <CornerRadius x:Key="CardCornerRadius">12</CornerRadius>
     <CornerRadius x:Key="MainCornerRadius">14</CornerRadius>
 
-    <Thickness x:Key="CardPadding">20</Thickness>
+    <Thickness x:Key="CardPadding">14</Thickness>
 
 </ResourceDictionary>

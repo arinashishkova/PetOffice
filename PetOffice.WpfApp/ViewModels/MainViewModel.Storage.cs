@@ -1,8 +1,8 @@
-﻿
 using PetOffice.Core.Models;
 using PetOffice.Core.Persistence;
 using PetOffice.Core.Persistence.Dto;
 using PetOffice.WpfApp.Services;
+using PetOffice.WpfApp.Presentation;
 using System.IO;
 
 namespace PetOffice.WpfApp.ViewModels
@@ -27,20 +27,13 @@ namespace PetOffice.WpfApp.ViewModels
         public AsyncCommand SaveLocalDbCommand { get; private set; } = null!;
         public AsyncCommand LoadLocalDbCommand { get; private set; } = null!;
 
+        public IReadOnlyList<StorageCardItem> StorageCards { get; private set; } =
+            Array.Empty<StorageCardItem>();
+
         public string StorageStatus
         {
             get => storageStatus;
-
-            private set
-            {
-                if (storageStatus == value)
-                {
-                    return;
-                }
-
-                storageStatus = value;
-                OnPropertyChanged();
-            }
+            private set => SetProperty(ref storageStatus, value);
         }
 
         // Configure each storage provider and connect it to the UI commands.
@@ -70,6 +63,35 @@ namespace PetOffice.WpfApp.ViewModels
 
             SaveLocalDbCommand = new AsyncCommand(() => SaveAsync(localDb));
             LoadLocalDbCommand = new AsyncCommand(() => LoadAsync(localDb));
+
+            // Reuse the existing commands in a single card template.
+            StorageCards = Array.AsReadOnly(new StorageCardItem[]
+            {
+                new(
+                    "JSON",
+                    "Save the complete office state to a JSON file or restore it later.",
+                    AppIconPaths.StorageJson,
+                    "#FFF7EC",
+                    "Save JSON", "Load JSON",
+                    SaveJsonCommand, LoadJsonCommand),
+                new(
+                    "XML",
+                    "Save the complete office state to an XML file or restore it later.",
+                    AppIconPaths.StorageXml,
+                    "#F4F1FF",
+                    "Save XML", "Load XML",
+                    SaveXmlCommand, LoadXmlCommand),
+                new(
+                    "LocalDB",
+                    "Save or restore the complete office state using SQL Server LocalDB.",
+                    AppIconPaths.StorageLocalDb,
+                    "#EEF7FA",
+                    "Save to LocalDB", "Load from LocalDB",
+                    SaveLocalDbCommand, LoadLocalDbCommand,
+                    ProviderDescription: DatabaseStorageDescription,
+                    SaveMinWidth: 160,
+                    LoadMinWidth: 170)
+            });
         }
 
         // Save the current world using the selected storage implementation.
@@ -157,7 +179,6 @@ namespace PetOffice.WpfApp.ViewModels
             return WorldDtoMapper.ToDto(GetAllPets());
         }
 
-
         // Validate the complete snapshot before replacing the current world.
         private void ApplyWorldDto(WorldDto world)
         {
@@ -169,13 +190,10 @@ namespace PetOffice.WpfApp.ViewModels
             // Refresh the UI after restoring the world.
             SelectedPet = null;
 
-            RefreshVisiblePets();
-            RefreshSummary();
-            RefreshAnalysisPets();
+            RefreshWorldCollections();
 
             UpdateSelectedPetState();
             UpdateCommandStates();
         }
-
     }
 }

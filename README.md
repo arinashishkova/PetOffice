@@ -265,7 +265,7 @@ Mõlemas režiimis kasutatakse samu loomade oleku hetktõmmiseid (snapshot). Aeg
 
 Raportis kuvatakse looma nimi, staatus, tulemus, arvutuse kestus, mõlema režiimi koguaeg ja tulemuste võrdlus.
 
-Kasutaja saab valida koormuse `Small`, `Medium` või `Large`. Arvutusi saab katkestada `Cancel` nupuga, kasutades `CancellationToken`-it.
+Kasutaja saab valida koormuse `Small`, `Medium` või `Large`. Arvutusi saab katkestada `Cancel` nupuga, kasutades `CancellationToken`-it. Katkestamisel säilitatakse lõpetatud arvutuste tulemused, pooleli jäänud arvutused märgitakse katkestatuks ning käivitamata arvutused tähistatakse tekstiga `Not started.`. Kui järjestikune analüüs katkestatakse, ei käivitata paralleelset analüüsi.
 
 ## ✅ Kontrollimine ja demonstreerimine
 
@@ -304,7 +304,7 @@ Arhitektuuri ja kasutajaliidese refaktoreerimine:
 
 ## 🤖 AI kasutamine
 
-Projekti tegemisel kasutati **ChatGPT-d** C#, WPF-i, MVVM-i, asünkroonse programmeerimise, andmete salvestamise ja GitHubi töövoo selgitamiseks, koodivigade leidmise ning parandamise abistamiseks ja README koostamise toetamiseks.
+Projekti tegemisel kasutati **ChatGPT-d** C#, WPF-i, MVVM-i, asünkroonse programmeerimise, andmete salvestamise ja GitHubi töövoo selgitamiseks, koodi koostamiseks ja refaktoreerimiseks, koodivigade leidmise ning parandamise abistamiseks ja README koostamise toetamiseks.
 
 Lahendust kontrolliti Visual Studios ning funktsionaalsust testiti käsitsi.
 

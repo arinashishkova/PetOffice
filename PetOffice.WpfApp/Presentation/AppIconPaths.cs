@@ -20,6 +20,11 @@
 
         public const string TechDen = Root + "tech_group.png";
 
+        // Storage provider icons
+        public const string StorageJson = Root + "storage_json.png";
+        public const string StorageXml = Root + "storage_xml.png";
+        public const string StorageLocalDb = Root + "storage_localdb.png";
+
         // Identification
         public const string Fingerprint = Root + "id_fingerprint.png";
     }

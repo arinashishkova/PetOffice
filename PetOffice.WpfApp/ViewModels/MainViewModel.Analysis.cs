@@ -20,11 +20,6 @@ namespace PetOffice.WpfApp.ViewModels
         // Pets selected for CPU analysis
         public ObservableCollection<AnalysisPetItem> AnalysisPets { get; } = new();
 
-        public ObservableCollection<string> WorkloadOptions { get; } = new()
-        {
-            "Small", "Medium", "Large"
-        };
-
         // Separate reports make the two modes easy to compare
         public ObservableCollection<PetAnalysisResult> SequentialResults { get; } = new();
         public ObservableCollection<PetAnalysisResult> ParallelResults { get; } = new();
@@ -36,12 +31,7 @@ namespace PetOffice.WpfApp.ViewModels
         public string SelectedWorkload
         {
             get => selectedWorkload;
-            set
-            {
-                if (selectedWorkload == value) return;
-                selectedWorkload = value;
-                OnPropertyChanged();
-            }
+            set => SetProperty(ref selectedWorkload, value);
         }
 
         public bool IsAnalysisRunning
@@ -49,9 +39,7 @@ namespace PetOffice.WpfApp.ViewModels
             get => isAnalysisRunning;
             private set
             {
-                if (isAnalysisRunning == value) return;
-                isAnalysisRunning = value;
-                OnPropertyChanged();
+                if (!SetProperty(ref isAnalysisRunning, value)) return;
 
                 RunAnalysisCommand.RaiseCanExecuteChanged();
                 CancelAnalysisCommand.RaiseCanExecuteChanged();
@@ -62,48 +50,28 @@ namespace PetOffice.WpfApp.ViewModels
         public string SequentialTotalTimeText
         {
             get => sequentialTotalTimeText;
-            private set
-            {
-                if (sequentialTotalTimeText == value) return;
-                sequentialTotalTimeText = value;
-                OnPropertyChanged();
-            }
+            private set => SetProperty(ref sequentialTotalTimeText, value);
         }
 
         public string ParallelTotalTimeText
         {
             get => parallelTotalTimeText;
-            private set
-            {
-                if (parallelTotalTimeText == value) return;
-                parallelTotalTimeText = value;
-                OnPropertyChanged();
-            }
+            private set => SetProperty(ref parallelTotalTimeText, value);
         }
 
         public string ResultsComparisonText
         {
             get => resultsComparisonText;
-            private set
-            {
-                if (resultsComparisonText == value) return;
-                resultsComparisonText = value;
-                OnPropertyChanged();
-            }
+            private set => SetProperty(ref resultsComparisonText, value);
         }
 
         public string AnalysisWarningText
         {
             get => analysisWarningText;
-            private set
-            {
-                if (analysisWarningText == value) return;
-                analysisWarningText = value;
-                OnPropertyChanged();
-            }
+            private set => SetProperty(ref analysisWarningText, value);
         }
 
-        // Creates the commands used by the Vol.3 analysis section
+        // Creates the commands used by the analysis section.
         private void InitializeAnalysis()
         {
             RunAnalysisCommand = new AsyncCommand(
@@ -182,47 +150,50 @@ namespace PetOffice.WpfApp.ViewModels
             {
                 PetPerformanceAnalyzer analyzer = new();
 
-                // Sequential analysis
-                List<PetAnalysisResult> sequentialResults = await RunSequentialAsync(
-                    snapshots, workload, token, analyzer);
+                // Sequential analysis.
+                List<PetAnalysisResult> sequentialResults =
+                    await RunSequentialAsync(
+                        snapshots, workload, token, analyzer);
 
                 foreach (PetAnalysisResult result in sequentialResults)
                 {
                     SequentialResults.Add(result);
                 }
 
-                // If the user cancelled the sequential run, do not start another workload afterwards
+                // Do not start parallel analysis after cancellation.
                 if (token.IsCancellationRequested)
                 {
+                    foreach (PetAnalysisSnapshot snapshot in snapshots)
+                    {
+                        ParallelResults.Add(CreateNotStartedResult(snapshot));
+                    }
+
                     ParallelTotalTimeText = "Parallel total: not started";
                     ResultsComparisonText = "Results comparison: cancelled";
                     return;
                 }
 
-                // Parallel analysis
-                List<PetAnalysisResult> parallelResults = await RunParallelAsync(
-                    snapshots, workload, token, analyzer);
+                // Parallel analysis.
+                List<PetAnalysisResult> parallelResults =
+                    await RunParallelAsync(
+                        snapshots, workload, token, analyzer);
 
                 foreach (PetAnalysisResult result in parallelResults)
                 {
                     ParallelResults.Add(result);
                 }
 
-                ResultsComparisonText = ResultsMatch(sequentialResults, parallelResults)
-                    ? "Results comparison: match"
-                    : "Results comparison: different";
-            }
-            catch (OperationCanceledException)
-            {
-                if (SequentialResults.Count == 0)
+                // Incomplete calculations must not be compared.
+                if (token.IsCancellationRequested)
                 {
-                    SequentialTotalTimeText = "Sequential total: cancelled";
+                    ResultsComparisonText = "Results comparison: cancelled";
+                    return;
                 }
-                if (ParallelResults.Count == 0)
-                {
-                    ParallelTotalTimeText = "Parallel total: cancelled";
-                }
-                ResultsComparisonText = "Results comparison: cancelled";
+
+                ResultsComparisonText =
+                    ResultsMatch(sequentialResults, parallelResults)
+                        ? "Results comparison: match"
+                        : "Results comparison: different";
             }
             finally
             {
@@ -232,7 +203,7 @@ namespace PetOffice.WpfApp.ViewModels
             }
         }
 
-        // One pet finishes before the next one starts
+        // Process pets one by one while preserving partial results.
         private async Task<List<PetAnalysisResult>> RunSequentialAsync(
             IReadOnlyList<PetAnalysisSnapshot> snapshots,
             int workload,
@@ -244,22 +215,31 @@ namespace PetOffice.WpfApp.ViewModels
 
             foreach (PetAnalysisSnapshot snapshot in snapshots)
             {
-                token.ThrowIfCancellationRequested();
+                PetAnalysisResult result;
 
-                PetAnalysisResult result = await Task.Run(
-                    () => analyzer.Analyze(snapshot, workload, token),
-                    token);
+                if (token.IsCancellationRequested)
+                {
+                    result = CreateNotStartedResult(snapshot);
+                }
+                else
+                {
+                    result = await AnalyzeSnapshotAsync(
+                        snapshot, workload, token, analyzer);
+                }
 
                 results.Add(result);
             }
 
             stopwatch.Stop();
-            SequentialTotalTimeText = $"Sequential total: {stopwatch.Elapsed.TotalSeconds:F2} s";
+
+            SequentialTotalTimeText = token.IsCancellationRequested
+                ? $"Sequential total: cancelled ({stopwatch.Elapsed.TotalSeconds:F2} s)"
+                : $"Sequential total: {stopwatch.Elapsed.TotalSeconds:F2} s";
 
             return results;
         }
 
-        // All pet calculations start first and Task.WhenAll waits for all
+        // Run calculations concurrently and preserve every task result.
         private async Task<List<PetAnalysisResult>> RunParallelAsync(
             IReadOnlyList<PetAnalysisSnapshot> snapshots,
             int workload,
@@ -269,17 +249,49 @@ namespace PetOffice.WpfApp.ViewModels
             Stopwatch stopwatch = Stopwatch.StartNew();
 
             Task<PetAnalysisResult>[] tasks = snapshots
-                .Select(snapshot => Task.Run(
-                    () => analyzer.Analyze(snapshot, workload, token),
-                    token))
+                .Select(snapshot => AnalyzeSnapshotAsync(
+                    snapshot, workload, token, analyzer))
                 .ToArray();
 
             PetAnalysisResult[] results = await Task.WhenAll(tasks);
 
             stopwatch.Stop();
-            ParallelTotalTimeText = $"Parallel total: {stopwatch.Elapsed.TotalSeconds:F2} s";
+
+            ParallelTotalTimeText = token.IsCancellationRequested
+                ? $"Parallel total: cancelled ({stopwatch.Elapsed.TotalSeconds:F2} s)"
+                : $"Parallel total: {stopwatch.Elapsed.TotalSeconds:F2} s";
 
             return results.ToList();
+        }
+
+        // Return a result even when cancellation occurs before execution.
+        private static Task<PetAnalysisResult> AnalyzeSnapshotAsync(
+            PetAnalysisSnapshot snapshot,
+            int workload,
+            CancellationToken token,
+            PetPerformanceAnalyzer analyzer)
+        {
+            return Task.Run(() =>
+            {
+                if (token.IsCancellationRequested)
+                {
+                    return CreateNotStartedResult(snapshot);
+                }
+
+                return analyzer.Analyze(snapshot, workload, token);
+            });
+        }
+
+        // Represent calculations that never started.
+        private static PetAnalysisResult CreateNotStartedResult(
+            PetAnalysisSnapshot snapshot)
+        {
+            return new PetAnalysisResult(
+                snapshot.Name,
+                snapshot.Type,
+                PetAnalysisStatus.Cancelled,
+                "Not started.",
+                TimeSpan.Zero);
         }
 
         // Durations may differ, but statuses and calculated results should match

@@ -65,7 +65,7 @@
                 <!-- HEADER -->
                 <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,14">
                     <Grid Width="36" Height="36" Margin="0,0,10,0" VerticalAlignment="Center">
-                        <Image Source="/PetOffice.WpfApp;component/Assets/total_office.png" Width="36" Height="36" Stretch="Uniform"/>
+                        <Image Source="{StaticResource TotalOfficeIcon}" Width="36" Height="36" Stretch="Uniform"/>
                         <TextBlock Text="{Binding TotalPetsCount, Mode=OneWay}"
                                    FontSize="11" FontWeight="Bold" Foreground="#344054"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"/>
@@ -131,7 +131,7 @@
                 </Grid>
 
                 <!-- PET LIST -->
-                <Border Grid.Row="3" VerticalAlignment="Top" Background="#F4FFFFFF" BorderBrush="{StaticResource BlueBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="8" MinHeight="190" MaxHeight="360">
+                <Border Grid.Row="3" VerticalAlignment="Stretch" Background="#F4FFFFFF" BorderBrush="{StaticResource BlueBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="8" MinHeight="190" MaxHeight="360">
                     <ListBox ItemsSource="{Binding FilteredPetsView}"
                              SelectedItem="{Binding SelectedPet, Mode=TwoWay}"
                              ItemContainerStyle="{StaticResource PetListItemStyle}"
@@ -172,7 +172,7 @@
 
                                     <!-- ENERGY -->
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,3,0">
-                                        <Image Source="/PetOffice.WpfApp;component/Assets/energy.png" Width="15" Height="15" Opacity="0.8"/>
+                                        <Image Source="{StaticResource EnergyIcon}" Width="15" Height="15" Opacity="0.8"/>
                                         <TextBlock Text="{Binding Energy}" Margin="4,0,0,0" FontSize="12" Foreground="#7C6B48"/>
                                     </StackPanel>
                                 </Grid>
