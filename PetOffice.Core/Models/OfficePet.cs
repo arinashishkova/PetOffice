@@ -10,12 +10,20 @@ namespace PetOffice.Core.Models
         public Guid Id { get; private set; }
         public string Name { get; }
         public string GroupName { get; private set; }
-        public int Energy { get; private set; }
+
+        // Store energy as a validated domain value.
+        private EnergyLevel energyLevel;
         public int TasksCompleted { get; private set; }
         public int ReactionsCount { get; private set; }
 
         public string DisplayName => $"{Name} - {GetType().Name}";
 
+
+        public int Energy
+        {
+            get => energyLevel.Value;
+            private set => energyLevel = new EnergyLevel(value);
+        }
 
         protected OfficePet(string name)
         {
@@ -67,10 +75,8 @@ namespace PetOffice.Core.Models
                 throw new ArgumentException("Group name is required.");
             }
 
-            if (energy < 0 || energy > 100)
-            {
-                throw new ArgumentOutOfRangeException(nameof(energy), "Energy must be between 0 and 100.");
-            }
+            // Validate energy before changing the pet state.
+            EnergyLevel restoredEnergy = new(energy);
 
             if (tasksCompleted < 0)
             {
@@ -84,7 +90,7 @@ namespace PetOffice.Core.Models
 
             Id = id;
             GroupName = groupName.Trim();
-            Energy = energy;
+            energyLevel = restoredEnergy;
             TasksCompleted = tasksCompleted;
             ReactionsCount = reactionsCount;
         }

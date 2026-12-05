@@ -46,7 +46,9 @@ namespace PetOffice.WpfApp.Data
                 .UseCollation("Latin1_General_100_BIN2")
                 .IsRequired();
 
+            // Use the property setter to restore validated energy values.
             pet.Property(p => p.Energy)
+                .UsePropertyAccessMode(PropertyAccessMode.Property)
                 .IsRequired();
 
             pet.Property(p => p.TasksCompleted)
