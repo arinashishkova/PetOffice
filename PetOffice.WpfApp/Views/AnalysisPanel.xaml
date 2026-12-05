@@ -8,7 +8,7 @@
         <!-- PET SELECTOR -->
         <Style x:Key="PetAnalysisToggleStyle" TargetType="ToggleButton">
             <Setter Property="MinWidth" Value="165"/>
-            <Setter Property="Height" Value="54"/>
+            <Setter Property="Height" Value="48"/>
             <Setter Property="Margin" Value="0,0,8,8"/>
             <Setter Property="Padding" Value="8,5"/>
             <Setter Property="Background" Value="#DFFFFFFF"/>
@@ -53,7 +53,7 @@
 
         <!-- WORKLOAD BUTTONS -->
         <Style x:Key="WorkloadButtonStyle" TargetType="Button">
-            <Setter Property="Height" Value="76"/>
+            <Setter Property="Height" Value="70"/>
             <Setter Property="Background" Value="#EFFFFFFF"/>
             <Setter Property="BorderBrush" Value="#D5DCE8"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -114,13 +114,13 @@
 
         <!-- ACTION BUTTONS -->
         <Style x:Key="RunAnalysisButtonStyle" TargetType="Button" BasedOn="{StaticResource BaseRoundedButtonStyle}">
-            <Setter Property="Height" Value="44"/>
+            <Setter Property="Height" Value="38"/>
             <Setter Property="Background" Value="#D9E7FA"/>
             <Setter Property="BorderBrush" Value="#B9CFEA"/>
             <Setter Property="FontSize" Value="13"/>
         </Style>
         <Style x:Key="CancelAnalysisButtonStyle" TargetType="Button" BasedOn="{StaticResource BaseRoundedButtonStyle}">
-            <Setter Property="Height" Value="44"/>
+            <Setter Property="Height" Value="38"/>
             <Setter Property="Background" Value="#FBE0DE"/>
             <Setter Property="BorderBrush" Value="#F0C3BF"/>
             <Setter Property="Foreground" Value="#A94F49"/>
@@ -133,7 +133,7 @@
             <Setter Property="BorderBrush" Value="#D7DCE8"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="Padding" Value="14,12"/>
+            <Setter Property="Padding" Value="12,9"/>
         </Style>
     </UserControl.Resources>
 
@@ -150,25 +150,25 @@
                 </Grid.RowDefinitions>
 
                 <!-- HEADER -->
-                <StackPanel Grid.Row="0" Margin="0,0,0,18">
+                <StackPanel Grid.Row="0" Margin="0,0,0,12">
                     <TextBlock Text="CPU Analysis" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
                     <TextBlock Text="Compare sequential and parallel calculations using the same pet snapshots."
                                Margin="0,5,0,0" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
                 </StackPanel>
 
                 <!-- CONTROLS -->
-                <Grid Grid.Row="1" Margin="0,0,0,14">
+                <Grid Grid.Row="1" Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="18"/>
-                        <ColumnDefinition Width="360"/>
+                        <ColumnDefinition Width="320"/>
                     </Grid.ColumnDefinitions>
 
                     <!-- PET SELECTION -->
                     <StackPanel Grid.Column="0">
                         <TextBlock Text="Choose at least 3 pets" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
                         <Border Background="#DFFFFFFF" BorderBrush="#D7DCE8" BorderThickness="1" CornerRadius="10" Padding="10">
-                            <ScrollViewer Height="190" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <ScrollViewer Height="168" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                 <ScrollViewer.Resources>
                                     <Style TargetType="ScrollBar" BasedOn="{StaticResource ThinScrollBarStyle}"/>
                                 </ScrollViewer.Resources>
@@ -253,7 +253,7 @@
                 </Grid>
 
                 <!-- PERMANENT ANALYSIS STATUS -->
-                <Border Grid.Row="2" Height="46" Background="#EDF1F7" BorderBrush="#D5DCE6" BorderThickness="1" CornerRadius="10" Padding="11,8" Margin="0,0,0,14">
+                <Border Grid.Row="2" Height="38" Background="#EDF1F7" BorderBrush="#D5DCE6" BorderThickness="1" CornerRadius="10" Padding="11,6" Margin="0,0,0,10">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="170"/>
@@ -302,7 +302,7 @@
                 </Border>
 
                 <!-- SUMMARY -->
-                <Grid Grid.Row="3" Margin="0,0,0,16">
+                <Grid Grid.Row="3" Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="10"/>

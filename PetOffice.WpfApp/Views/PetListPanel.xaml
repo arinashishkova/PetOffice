@@ -131,7 +131,7 @@
                 </Grid>
 
                 <!-- PET LIST -->
-                <Border Grid.Row="3" VerticalAlignment="Top" Background="#F4FFFFFF" BorderBrush="{StaticResource BlueBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="8" MinHeight="190" MaxHeight="360">
+                <Border Grid.Row="3" VerticalAlignment="Stretch" Background="#F4FFFFFF" BorderBrush="{StaticResource BlueBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="8" MinHeight="190" MaxHeight="360">
                     <ListBox ItemsSource="{Binding FilteredPetsView}"
                              SelectedItem="{Binding SelectedPet, Mode=TwoWay}"
                              ItemContainerStyle="{StaticResource PetListItemStyle}"

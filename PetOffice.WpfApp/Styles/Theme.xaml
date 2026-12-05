@@ -128,8 +128,8 @@
         <Setter Property="Margin" Value="1,4,0,0"/>
     </Style>
 
-    <Thickness x:Key="PageContentMargin">28</Thickness>
-    <Thickness x:Key="PageHeaderMargin">0,0,0,20</Thickness>
+    <Thickness x:Key="PageContentMargin">18</Thickness>
+    <Thickness x:Key="PageHeaderMargin">0,0,0,12</Thickness>
 
 
     <!-- ========================================================= -->
@@ -139,6 +139,6 @@
     <CornerRadius x:Key="CardCornerRadius">12</CornerRadius>
     <CornerRadius x:Key="MainCornerRadius">14</CornerRadius>
 
-    <Thickness x:Key="CardPadding">20</Thickness>
+    <Thickness x:Key="CardPadding">14</Thickness>
 
 </ResourceDictionary>
