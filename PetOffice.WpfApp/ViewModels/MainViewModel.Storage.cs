@@ -2,6 +2,7 @@ using PetOffice.Core.Models;
 using PetOffice.Core.Persistence;
 using PetOffice.Core.Persistence.Dto;
 using PetOffice.WpfApp.Services;
+using PetOffice.WpfApp.Presentation;
 using System.IO;
 
 namespace PetOffice.WpfApp.ViewModels
@@ -69,21 +70,21 @@ namespace PetOffice.WpfApp.ViewModels
                 new(
                     "JSON",
                     "Save the complete office state to a JSON file or restore it later.",
-                    "/PetOffice.WpfApp;component/Assets/storage_json.png",
+                    AppIconPaths.StorageJson,
                     "#FFF7EC",
                     "Save JSON", "Load JSON",
                     SaveJsonCommand, LoadJsonCommand),
                 new(
                     "XML",
                     "Save the complete office state to an XML file or restore it later.",
-                    "/PetOffice.WpfApp;component/Assets/storage_xml.png",
+                    AppIconPaths.StorageXml,
                     "#F4F1FF",
                     "Save XML", "Load XML",
                     SaveXmlCommand, LoadXmlCommand),
                 new(
                     "LocalDB",
                     "Save or restore the complete office state using SQL Server LocalDB.",
-                    "/PetOffice.WpfApp;component/Assets/storage_localdb.png",
+                    AppIconPaths.StorageLocalDb,
                     "#EEF7FA",
                     "Save to LocalDB", "Load from LocalDB",
                     SaveLocalDbCommand, LoadLocalDbCommand,

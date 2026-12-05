@@ -20,11 +20,6 @@ namespace PetOffice.WpfApp.ViewModels
         // Pets selected for CPU analysis
         public ObservableCollection<AnalysisPetItem> AnalysisPets { get; } = new();
 
-        public ObservableCollection<string> WorkloadOptions { get; } = new()
-        {
-            "Small", "Medium", "Large"
-        };
-
         // Separate reports make the two modes easy to compare
         public ObservableCollection<PetAnalysisResult> SequentialResults { get; } = new();
         public ObservableCollection<PetAnalysisResult> ParallelResults { get; } = new();

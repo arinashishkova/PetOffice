@@ -63,12 +63,12 @@
                             <Button Style="{StaticResource StorageSaveButtonStyle}"
                                     Command="{Binding SaveCommand}" MinWidth="{Binding SaveMinWidth}"
                                     Margin="0,0,10,0">
-                                <views:IconLabel IconSource="/PetOffice.WpfApp;component/Assets/storage_save.png" IconSize="18" IconMargin="0,0,7,0" Text="{Binding SaveText}" />
+                                <views:IconLabel IconSource="{StaticResource StorageSaveIcon}" IconSize="18" IconMargin="0,0,7,0" Text="{Binding SaveText}" />
                             </Button>
 
                             <Button Style="{StaticResource StorageLoadButtonStyle}"
                                     Command="{Binding LoadCommand}" MinWidth="{Binding LoadMinWidth}">
-                                <views:IconLabel IconSource="/PetOffice.WpfApp;component/Assets/storage_load.png" IconSize="18" IconMargin="0,0,7,0" Text="{Binding LoadText}" />
+                                <views:IconLabel IconSource="{StaticResource StorageLoadIcon}" IconSize="18" IconMargin="0,0,7,0" Text="{Binding LoadText}" />
                             </Button>
                         </WrapPanel>
                     </StackPanel>
@@ -100,7 +100,7 @@
 
             <Border Grid.Column="1" Width="42" Height="42" Padding="3"
                     HorizontalAlignment="Right" VerticalAlignment="Center">
-                <Image Source="/PetOffice.WpfApp;component/Assets/storage_storage.png" Stretch="Uniform"/>
+                <Image Source="{StaticResource StorageIcon}" Stretch="Uniform"/>
             </Border>
         </Grid>
 
@@ -114,7 +114,7 @@
             <StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                     <Border Width="28" Height="28" Padding="1" Margin="0,0,8,0">
-                        <Image Source="/PetOffice.WpfApp;component/Assets/storage_status.png" Stretch="Uniform"/>
+                        <Image Source="{StaticResource StorageStatusIcon}" Stretch="Uniform"/>
                     </Border>
                     <TextBlock Text="Status" VerticalAlignment="Center" FontWeight="SemiBold"
                                Foreground="{StaticResource TextPrimaryBrush}"/>

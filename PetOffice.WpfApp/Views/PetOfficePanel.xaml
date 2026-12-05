@@ -28,13 +28,13 @@
 
             <!-- PET ICONS -->
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <Image Source="/PetOffice.WpfApp;component/Assets/cat.png" Width="36" Height="36" Margin="0,0,8,0"/>
-                <Image Source="/PetOffice.WpfApp;component/Assets/dog.png" Width="36" Height="36" Margin="0,0,8,0"/>
-                <Image Source="/PetOffice.WpfApp;component/Assets/hamster.png" Width="36" Height="36" Margin="0,0,8,0"/>
-                <Image Source="/PetOffice.WpfApp;component/Assets/parrot.png" Width="36" Height="36" Margin="0,0,8,0"/>
-                <Image Source="/PetOffice.WpfApp;component/Assets/rabbit.png" Width="36" Height="36" Margin="0,0,8,0"/>
-                <Image Source="/PetOffice.WpfApp;component/Assets/owl.png" Width="36" Height="36" Margin="0,0,8,0"/>
-                <Image Source="/PetOffice.WpfApp;component/Assets/raccoon.png" Width="36" Height="36"/>
+                <Image Source="{StaticResource CatIcon}" Width="36" Height="36" Margin="0,0,8,0"/>
+                <Image Source="{StaticResource DogIcon}" Width="36" Height="36" Margin="0,0,8,0"/>
+                <Image Source="{StaticResource HamsterIcon}" Width="36" Height="36" Margin="0,0,8,0"/>
+                <Image Source="{StaticResource ParrotIcon}" Width="36" Height="36" Margin="0,0,8,0"/>
+                <Image Source="{StaticResource RabbitIcon}" Width="36" Height="36" Margin="0,0,8,0"/>
+                <Image Source="{StaticResource OwlIcon}" Width="36" Height="36" Margin="0,0,8,0"/>
+                <Image Source="{StaticResource RaccoonIcon}" Width="36" Height="36"/>
             </StackPanel>
         </Grid>
 
@@ -76,7 +76,7 @@
                             </Grid.RowDefinitions>
 
                             <!-- HEADER -->
-                            <views:IconLabel IconSource="/PetOffice.WpfApp;component/Assets/add.png" IconSize="32" IconMargin="0,0,10,0" Text="Add office pet" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Grid.Row="0" Margin="0,0,0,10"/>
+                            <views:IconLabel Style="{StaticResource CardHeaderIconStyle}" IconSource="{StaticResource AddPetIcon}" Text="Add office pet" Grid.Row="0" Margin="0,0,0,10"/>
 
                             <!-- TYPE -->
                             <Grid Grid.Row="1" Margin="0,0,0,8">
@@ -99,7 +99,7 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Image Source="/PetOffice.WpfApp;component/Assets/pet_name.png"
+                                    <Image Source="{StaticResource PetNameIcon}"
                                            Width="18" Height="18" Margin="0,0,6,0"/>
                                     <TextBlock Text="Name" Foreground="#59666D" VerticalAlignment="Center"/>
                                 </StackPanel>
@@ -115,7 +115,7 @@
 
                                 <!-- ADD BUTTON -->
                                 <Button Grid.Column="2" Height="38" Margin="8,0,0,0" Style="{StaticResource AddButtonStyle}" Command="{Binding AddCommand}">
-                                    <views:IconLabel IconSource="/PetOffice.WpfApp;component/Assets/add.png" IconSize="19" IconMargin="0,0,7,0" Text="Add pet" />
+                                    <views:IconLabel IconSource="{StaticResource AddPetIcon}" IconSize="19" IconMargin="0,0,7,0" Text="Add pet" />
                                 </Button>
                             </Grid>
                         </Grid>
@@ -155,7 +155,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- HEADER -->
-                    <views:IconLabel IconSource="/PetOffice.WpfApp;component/Assets/log.png" IconSize="32" IconMargin="0,0,10,0" Text="Activity log" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Grid.Row="0" Margin="0,0,0,10"/>
+                    <views:IconLabel Style="{StaticResource CardHeaderIconStyle}" IconSource="{StaticResource LogIcon}" Text="Activity log" FontSize="17" Grid.Row="0" Margin="0,0,0,10"/>
 
                     <!-- LOG LIST -->
                     <Border Grid.Row="1"

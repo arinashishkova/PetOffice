@@ -12,7 +12,7 @@
             <Setter Property="Margin" Value="0,0,8,8"/>
             <Setter Property="Padding" Value="8,5"/>
             <Setter Property="Background" Value="#DFFFFFFF"/>
-            <Setter Property="BorderBrush" Value="#D5DCE8"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AnalysisControlBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -54,8 +54,22 @@
         <!-- WORKLOAD BUTTONS -->
         <Style x:Key="WorkloadButtonStyle" TargetType="Button">
             <Setter Property="Height" Value="70"/>
+            <Setter Property="Command" Value="{Binding SelectWorkloadCommand}"/>
+            <Setter Property="CommandParameter" Value="{Binding Content, RelativeSource={RelativeSource Self}}"/>
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <StackPanel>
+                            <Image Source="{Binding Tag, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                   Width="34" Height="34" Stretch="Uniform" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding}" FontSize="11" FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
             <Setter Property="Background" Value="#EFFFFFFF"/>
-            <Setter Property="BorderBrush" Value="#D5DCE8"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AnalysisControlBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -80,35 +94,34 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-        </Style>
-
-        <Style x:Key="SmallWorkloadButtonStyle" TargetType="Button" BasedOn="{StaticResource WorkloadButtonStyle}">
             <Style.Triggers>
-                <DataTrigger Binding="{Binding SelectedWorkload}" Value="Small">
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding SelectedWorkload}" Value="Small"/>
+                        <Condition Binding="{Binding Content, RelativeSource={RelativeSource Self}}" Value="Small"/>
+                    </MultiDataTrigger.Conditions>
                     <Setter Property="Background" Value="#E0F6EA"/>
                     <Setter Property="BorderBrush" Value="#7BC69D"/>
                     <Setter Property="BorderThickness" Value="2"/>
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-
-        <Style x:Key="MediumWorkloadButtonStyle" TargetType="Button" BasedOn="{StaticResource WorkloadButtonStyle}">
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding SelectedWorkload}" Value="Medium">
+                </MultiDataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding SelectedWorkload}" Value="Medium"/>
+                        <Condition Binding="{Binding Content, RelativeSource={RelativeSource Self}}" Value="Medium"/>
+                    </MultiDataTrigger.Conditions>
                     <Setter Property="Background" Value="#FFF3DE"/>
                     <Setter Property="BorderBrush" Value="#E4BB74"/>
                     <Setter Property="BorderThickness" Value="2"/>
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-
-        <Style x:Key="LargeWorkloadButtonStyle" TargetType="Button" BasedOn="{StaticResource WorkloadButtonStyle}">
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding SelectedWorkload}" Value="Large">
+                </MultiDataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding SelectedWorkload}" Value="Large"/>
+                        <Condition Binding="{Binding Content, RelativeSource={RelativeSource Self}}" Value="Large"/>
+                    </MultiDataTrigger.Conditions>
                     <Setter Property="Background" Value="#FDE5E2"/>
                     <Setter Property="BorderBrush" Value="#DF8D84"/>
                     <Setter Property="BorderThickness" Value="2"/>
-                </DataTrigger>
+                </MultiDataTrigger>
             </Style.Triggers>
         </Style>
 
@@ -121,16 +134,16 @@
         </Style>
         <Style x:Key="CancelAnalysisButtonStyle" TargetType="Button" BasedOn="{StaticResource BaseRoundedButtonStyle}">
             <Setter Property="Height" Value="38"/>
-            <Setter Property="Background" Value="#FBE0DE"/>
-            <Setter Property="BorderBrush" Value="#F0C3BF"/>
-            <Setter Property="Foreground" Value="#A94F49"/>
+            <Setter Property="Background" Value="{StaticResource RemoveButtonBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource RemoveButtonBorderBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource RemoveButtonTextBrush}"/>
             <Setter Property="FontSize" Value="13"/>
         </Style>
 
         <!-- SUMMARY -->
         <Style x:Key="AnalysisSummaryStyle" TargetType="Border">
             <Setter Property="Background" Value="#DFFFFFFF"/>
-            <Setter Property="BorderBrush" Value="#D7DCE8"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AnalysisReportBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="10"/>
             <Setter Property="Padding" Value="12,9"/>
@@ -167,7 +180,7 @@
                     <!-- PET SELECTION -->
                     <StackPanel Grid.Column="0">
                         <TextBlock Text="Choose at least 3 pets" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
-                        <Border Background="#DFFFFFFF" BorderBrush="#D7DCE8" BorderThickness="1" CornerRadius="10" Padding="10">
+                        <Border Background="#DFFFFFFF" BorderBrush="{StaticResource AnalysisReportBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10">
                             <ScrollViewer Height="168" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                 <ScrollViewer.Resources>
                                     <Style TargetType="ScrollBar" BasedOn="{StaticResource ThinScrollBarStyle}"/>
@@ -207,24 +220,9 @@
                                 <ColumnDefinition Width="8"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <Button Grid.Column="0" Style="{StaticResource SmallWorkloadButtonStyle}" Command="{Binding SelectWorkloadCommand}" CommandParameter="Small">
-                                <StackPanel>
-                                    <Image Source="/PetOffice.WpfApp;component/Assets/cpu_small.png" Width="34" Height="34" Stretch="Uniform" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="Small" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,4,0,0"/>
-                                </StackPanel>
-                            </Button>
-                            <Button Grid.Column="2" Style="{StaticResource MediumWorkloadButtonStyle}" Command="{Binding SelectWorkloadCommand}" CommandParameter="Medium">
-                                <StackPanel>
-                                    <Image Source="/PetOffice.WpfApp;component/Assets/cpu_medium.png" Width="34" Height="34" Stretch="Uniform" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="Medium" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,4,0,0"/>
-                                </StackPanel>
-                            </Button>
-                            <Button Grid.Column="4" Style="{StaticResource LargeWorkloadButtonStyle}" Command="{Binding SelectWorkloadCommand}" CommandParameter="Large">
-                                <StackPanel>
-                                    <Image Source="/PetOffice.WpfApp;component/Assets/cpu_large.png" Width="34" Height="34" Stretch="Uniform" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="Large" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,4,0,0"/>
-                                </StackPanel>
-                            </Button>
+                            <Button Grid.Column="0" Style="{StaticResource WorkloadButtonStyle}" Content="Small" Tag="{StaticResource CpuSmallIcon}"/>
+                            <Button Grid.Column="2" Style="{StaticResource WorkloadButtonStyle}" Content="Medium" Tag="{StaticResource CpuMediumIcon}"/>
+                            <Button Grid.Column="4" Style="{StaticResource WorkloadButtonStyle}" Content="Large" Tag="{StaticResource CpuLargeIcon}"/>
                         </Grid>
 
                         <!-- COMMANDS -->
@@ -235,10 +233,10 @@
                                 <ColumnDefinition Width="120"/>
                             </Grid.ColumnDefinitions>
                             <Button Grid.Column="0" Style="{StaticResource RunAnalysisButtonStyle}" Command="{Binding RunAnalysisCommand}">
-                                <views:IconLabel IconSource="/PetOffice.WpfApp;component/Assets/action.png" IconSize="18" IconMargin="0,0,7,0" Text="Compare modes" />
+                                <views:IconLabel IconSource="{StaticResource ActionIcon}" IconSize="18" IconMargin="0,0,7,0" Text="Compare modes" />
                             </Button>
                             <Button Grid.Column="2" Style="{StaticResource CancelAnalysisButtonStyle}" Command="{Binding CancelAnalysisCommand}">
-                                <views:IconLabel IconSource="/PetOffice.WpfApp;component/Assets/remove.png" IconSize="16" IconMargin="0,0,6,0" Text="Cancel" />
+                                <views:IconLabel IconSource="{StaticResource RemoveIcon}" IconSize="16" IconMargin="0,0,6,0" Text="Cancel" />
                             </Button>
                         </Grid>
                         <TextBlock Text="Sequential runs first, then parallel uses the same snapshot input."

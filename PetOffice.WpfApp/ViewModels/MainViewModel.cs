@@ -136,9 +136,6 @@ namespace PetOffice.WpfApp.ViewModels
         }
 
         // Selected pet information displayed in the details panel.
-        public string SelectedPetDisplayName =>
-            SelectedPet?.DisplayName ?? "No pet selected";
-
         public string SelectedPetName =>
             SelectedPet?.Name ?? "No pet selected";
 
@@ -152,7 +149,7 @@ namespace PetOffice.WpfApp.ViewModels
             PetVisuals.Find(SelectedPet?.GetType())?.IconPath;
 
         public int SelectedPetEnergy => SelectedPet?.Energy ?? 0;
-        public string SelectedPetEnergyText => $"{SelectedPet?.Energy ?? 0} / 100";
+        public string SelectedPetEnergyText => $"{SelectedPetEnergy} / {EnergyLevel.MaxValue}";
         public string SelectedPetTasksText => $"Tasks completed: {SelectedPet?.TasksCompleted ?? 0}";
         public string SelectedPetReactionsText => $"Reactions: {SelectedPet?.ReactionsCount ?? 0}";
 
@@ -352,7 +349,6 @@ namespace PetOffice.WpfApp.ViewModels
         // Notify the UI about changes in the selected pet.
         private void UpdateSelectedPetState()
         {
-            OnPropertyChanged(nameof(SelectedPetDisplayName));
             OnPropertyChanged(nameof(SelectedPetGroup));
             OnPropertyChanged(nameof(SelectedPetIconPath));
             OnPropertyChanged(nameof(SelectedPetEnergy));

@@ -22,7 +22,14 @@ namespace PetOffice.Core.Models
         public int Energy
         {
             get => energyLevel.Value;
-            private set => energyLevel = new EnergyLevel(value);
+            private set
+            {
+                EnergyLevel newLevel = new(value);
+                if (energyLevel.Value == newLevel.Value) return;
+
+                energyLevel = newLevel;
+                NotifyPropertyChanged(nameof(Energy));
+            }
         }
 
         protected OfficePet(string name)
@@ -58,7 +65,7 @@ namespace PetOffice.Core.Models
             if (GroupName == newGroup) return;
 
             GroupName = newGroup;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(GroupName)));
+            NotifyPropertyChanged(nameof(GroupName));
         }
 
 
@@ -93,6 +100,13 @@ namespace PetOffice.Core.Models
             energyLevel = restoredEnergy;
             TasksCompleted = tasksCompleted;
             ReactionsCount = reactionsCount;
+
+            // Publish the restored state only after validation and assignment.
+            NotifyPropertyChanged(nameof(Id));
+            NotifyPropertyChanged(nameof(GroupName));
+            NotifyPropertyChanged(nameof(Energy));
+            NotifyPropertyChanged(nameof(TasksCompleted));
+            NotifyPropertyChanged(nameof(ReactionsCount));
         }
 
 
@@ -143,15 +157,29 @@ namespace PetOffice.Core.Models
         }
 
 
-        protected void CompleteTask() => TasksCompleted++;
+        protected void CompleteTask()
+        {
+            TasksCompleted++;
+            NotifyPropertyChanged(nameof(TasksCompleted));
+        }
+
+        // Reuse the same notification and counter logic for every reaction.
+        private void RegisterReaction(OfficePetEventArgs e, string message)
+        {
+            ReactionsCount++;
+            NotifyPropertyChanged(nameof(ReactionsCount));
+            e.AddReaction(message);
+        }
+
+        private void NotifyPropertyChanged(string propertyName) =>
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 
 
         internal void HandlePetAdded(object? sender, OfficePetEventArgs e)
         {
             if (ReferenceEquals(this, e.Source)) return;
 
-            ReactionsCount++;
-            e.AddReaction($"{DisplayName} welcomes {e.Source.DisplayName}.");
+            RegisterReaction(e, $"{DisplayName} welcomes {e.Source.DisplayName}.");
         }
 
 
@@ -159,8 +187,7 @@ namespace PetOffice.Core.Models
         {
             if (ReferenceEquals(this, e.Source)) return;
 
-            ReactionsCount++;
-            e.AddReaction($"{DisplayName} says goodbye to {e.Source.DisplayName}.");
+            RegisterReaction(e, $"{DisplayName} says goodbye to {e.Source.DisplayName}.");
         }
 
 
@@ -168,8 +195,7 @@ namespace PetOffice.Core.Models
         {
             if (ReferenceEquals(this, e.Source)) return;
 
-            ReactionsCount++;
-            e.AddReaction($"{DisplayName} reacts to {e.Source.DisplayName}'s crazy action.");
+            RegisterReaction(e, $"{DisplayName} reacts to {e.Source.DisplayName}'s crazy action.");
         }
     }
 }

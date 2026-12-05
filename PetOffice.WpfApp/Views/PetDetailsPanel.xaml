@@ -37,14 +37,14 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <views:IconLabel IconSource="/PetOffice.WpfApp;component/Assets/badge.png" IconSize="32" IconMargin="0,0,10,0" Text="Selected pet" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                    <views:IconLabel Style="{StaticResource CardHeaderIconStyle}" IconSource="{StaticResource BadgeIcon}" Text="Selected pet"/>
 
                     <Button Grid.Column="1"
                             Width="88"
                             Height="34"
                             Style="{StaticResource RemoveButtonStyle}"
                             Command="{Binding RemoveCommand}">
-                        <views:IconLabel IconSource="/PetOffice.WpfApp;component/Assets/remove.png" IconSize="15" IconMargin="0,0,5,0" Text="Remove" />
+                        <views:IconLabel IconSource="{StaticResource RemoveIcon}" IconSize="15" IconMargin="0,0,5,0" Text="Remove" />
                     </Button>
                 </Grid>
 
@@ -142,7 +142,7 @@
                                     VerticalAlignment="Center"
                                     Margin="0,0,9,0">
 
-                            <Image Source="/PetOffice.WpfApp;component/Assets/energy.png"
+                            <Image Source="{StaticResource EnergyIcon}"
                                    Width="18" Height="18"
                                    Stretch="Uniform"
                                    Margin="0,0,5,0"/>
@@ -219,7 +219,7 @@
                             Style="{StaticResource WorkButtonStyle}"
                             Command="{Binding WorkCommand}">
 
-                        <views:IconLabel IconSource="/PetOffice.WpfApp;component/Assets/work.png" IconSize="18" IconMargin="0,0,5,0" Text="Work" />
+                        <views:IconLabel IconSource="{StaticResource WorkIcon}" IconSize="18" IconMargin="0,0,5,0" Text="Work" />
                     </Button>
 
                     <Button Grid.Column="2"
@@ -227,7 +227,7 @@
                             Style="{StaticResource CrazyButtonStyle}"
                             Command="{Binding CrazyCommand}">
 
-                        <views:IconLabel IconSource="/PetOffice.WpfApp;component/Assets/action.png" IconSize="18" IconMargin="0,0,5,0" Text="Crazy" />
+                        <views:IconLabel IconSource="{StaticResource ActionIcon}" IconSize="18" IconMargin="0,0,5,0" Text="Crazy" />
                     </Button>
 
                     <Button Grid.Column="4"
@@ -235,7 +235,7 @@
                             Style="{StaticResource RestoreButtonStyle}"
                             Command="{Binding RestoreEnergyCommand}">
 
-                        <views:IconLabel IconSource="/PetOffice.WpfApp;component/Assets/restore.png" IconSize="18" IconMargin="0,0,5,0" Text="Restore" />
+                        <views:IconLabel IconSource="{StaticResource RestoreIcon}" IconSize="18" IconMargin="0,0,5,0" Text="Restore" />
                     </Button>
                 </Grid>
 
@@ -254,7 +254,7 @@
                             Style="{StaticResource AbilityButtonStyle}"
                             Command="{Binding CommunicateCommand}">
 
-                        <views:IconLabel IconSource="/PetOffice.WpfApp;component/Assets/speech-bubble.png" IconSize="16" IconMargin="0,0,4,0" Text="Talk" />
+                        <views:IconLabel IconSource="{StaticResource TalkIcon}" IconSize="16" IconMargin="0,0,4,0" Text="Talk" />
                     </Button>
 
                     <Button Grid.Column="2"
@@ -262,7 +262,7 @@
                             Style="{StaticResource AbilityButtonStyle}"
                             Command="{Binding CoffeeCommand}">
 
-                        <views:IconLabel IconSource="/PetOffice.WpfApp;component/Assets/coffee-cup.png" IconSize="16" IconMargin="0,0,4,0" Text="Coffee" />
+                        <views:IconLabel IconSource="{StaticResource CoffeeIcon}" IconSize="16" IconMargin="0,0,4,0" Text="Coffee" />
                     </Button>
 
                     <Button Grid.Column="4"
@@ -270,7 +270,7 @@
                             Style="{StaticResource AbilityButtonStyle}"
                             Command="{Binding FixCommand}">
 
-                        <views:IconLabel IconSource="/PetOffice.WpfApp;component/Assets/fix.png" IconSize="16" IconMargin="0,0,4,0" Text="Fix PC" />
+                        <views:IconLabel IconSource="{StaticResource FixIcon}" IconSize="16" IconMargin="0,0,4,0" Text="Fix PC" />
                     </Button>
                 </Grid>
 

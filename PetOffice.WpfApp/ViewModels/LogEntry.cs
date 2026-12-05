@@ -37,22 +37,10 @@ namespace PetOffice.WpfApp.ViewModels
         public string PetColor => GetPetColor(PetType);
         public string SecondPetColor => GetPetColor(SecondPetType);
 
-        public bool HasPet => !string.IsNullOrWhiteSpace(PetName);
-        public bool HasSecondPet => !string.IsNullOrWhiteSpace(SecondPetName);
-
         // Plain log entry.
         public LogEntry(string message, DateTime time)
+            : this(message, time, message, "", "", "", "", "", "")
         {
-            Message = message;
-            Time = time;
-
-            Prefix = message;
-            PetName = "";
-            PetType = "";
-            MiddleText = "";
-            SecondPetName = "";
-            SecondPetType = "";
-            Suffix = "";
         }
 
         private LogEntry(
@@ -77,29 +65,25 @@ namespace PetOffice.WpfApp.ViewModels
         {
             string type = pet.GetType().Name;
 
-            // Messages containing "Name - Class".
-            int displayNameIndex = message.IndexOf(pet.DisplayName, StringComparison.Ordinal);
+            // Prefer the complete display name, then fall back to the name.
+            string matchedText = pet.DisplayName;
+            int index = message.IndexOf(matchedText, StringComparison.Ordinal);
 
-            if (displayNameIndex >= 0)
+            if (index < 0)
             {
-                string prefix = message[..displayNameIndex];
-                string suffix = FormatSuffix(message[(displayNameIndex + pet.DisplayName.Length)..]);
-
-                return new LogEntry(message, time, prefix, pet.Name, type, "", "", "", suffix);
+                matchedText = pet.Name;
+                index = message.IndexOf(matchedText, StringComparison.Ordinal);
             }
 
-            // Messages containing only the pet name.
-            int nameIndex = message.IndexOf(pet.Name, StringComparison.Ordinal);
-
-            if (nameIndex >= 0)
+            if (index < 0)
             {
-                string prefix = message[..nameIndex];
-                string suffix = FormatSuffix(message[(nameIndex + pet.Name.Length)..]);
-
-                return new LogEntry(message, time, prefix, pet.Name, type, "", "", "", suffix);
+                return new LogEntry(message, time);
             }
 
-            return new LogEntry(message, time);
+            string prefix = message[..index];
+            string suffix = FormatSuffix(message[(index + matchedText.Length)..]);
+
+            return new LogEntry(message, time, prefix, pet.Name, type, "", "", "", suffix);
         }
 
         // Grouped repository reaction.
