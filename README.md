@@ -1,174 +1,293 @@
 # 🐾 PetOffice
 
+> A little office. A lot of paws.
+
 PetOffice on C#-i ja WPF-iga loodud rakendus, kus erinevad kontoriloomad töötavad, kasutavad oma erivõimeid ja reageerivad teiste sama tüüpi loomade tegevustele.
 
-Projektis kasutatakse pärilust, liideseid, polümorfismi, geneerilisi repositooriume, sündmusi, LINQ-i, MVVM-i, asünkroonset programmeerimist ja Dependency Injection'it.
+Projektis kasutatakse pärilust, liideseid, polümorfismi, geneerilisi repositooriume, sündmusi, LINQ-i, MVVM-i, asünkroonset programmeerimist, Dependency Injection'it ning SOLID ja DDD põhimõtteid.
 
-## 🚀 Käivitamine
+![C#](https://img.shields.io/badge/C%23-68217A?style=flat-square)
+![.NET](https://img.shields.io/badge/.NET-10-512BD4?style=flat-square)
+![WPF](https://img.shields.io/badge/UI-WPF-7289AB?style=flat-square)
+![EF Core](https://img.shields.io/badge/EF_Core-10.0.5-7864A6?style=flat-square)
 
-**Eeldused:** Windows, Visual Studio koos .NET-i töölauaarenduse (WPF) tööriistadega ning .NET 10 SDK.
+## 🐱 Kontoriloomad
 
-1. Klooni repositoorium.
-2. Ava `PetOffice.slnx` Visual Studios.
-3. Vali käivitatavaks projektiks `PetOffice.WpfApp` ja käivita rakendus.
-
-JSON-i ja XML-i salvestamiseks ei ole vaja eraldi andmebaasi. LocalDB kasutamiseks peab olema paigaldatud SQL Server Express LocalDB.
+| Loom | Roll | Erivõimed |
+| --- | --- | --- |
+| 🐱 Cat | Cat Manager | Communication |
+| 🐶 Dog | Dog Intern | Communication, Coffee |
+| 🐹 Hamster | Hamster IT | Technical support |
+| 🦜 Parrot | Parrot Receptionist | Communication |
+| 🐰 Rabbit | Rabbit Accountant | Communication |
+| 🦝 Raccoon | Raccoon Barista | Coffee |
+| 🦉 Owl | Owl SysAdmin | Technical support |
 
 ## 🧩 Põhifunktsioonid
 
 Rakenduses saab:
 
 - lisada, valida ja eemaldada kontoriloomi;
-- kasutada `Work`, `CrazyAction` ja liidestest sõltuvaid eritegevusi;
+- kasutada `Work`, `CrazyAction` ja erivõimeid;
 - jälgida energiat, tehtud ülesandeid ja reaktsioone;
 - määrata loomadele kontorirühmi: **Pawformance Hub**, **Creative Corner** ja **Tech Den**;
-- otsida, sortida ning filtreerida loomi tüübi ja kontorirühma järgi;
-- vaadata tegevuste logi ning võrrelda CPU arvutuste režiime;
-- salvestada ja taastada kogu maailma olekut JSON-, XML- või LocalDB-salvestusest.
+- otsida, sortida ja filtreerida loomi;
+- vaadata tegevuste ja reaktsioonide logi;
+- võrrelda järjestikuseid ja paralleelseid CPU-arvutusi;
+- salvestada ja taastada kogu maailma olekut JSON-i, XML-i või LocalDB abil.
 
-Iga loomatüübi objekte hoitakse eraldi geneerilises `Repository<T>` repositooriumis. `GetAll()` tagastab kirjutuskaitstud vaate. Repositooriumi sündmused võimaldavad sama tüüpi loomadel üksteise tegevustele reageerida.
+Iga loomatüübi objekte hoitakse eraldi geneerilises `Repository<T>` repositooriumis. Repositooriumide sündmused võimaldavad sama tüüpi loomadel üksteise tegevustele reageerida.
+
+## 🚀 Käivitamine
+
+**Eeldused:** Windows, Visual Studio koos WPF-i arendustööriistadega, .NET 10 SDK ning andmebaasi kasutamiseks SQL Server Express LocalDB.
+
+```powershell
+git clone https://github.com/arinashishkova/PetOffice.git
+cd PetOffice
+git switch petoffice-efcore
+dotnet restore
+dotnet tool restore
+dotnet build
+```
+
+Ava `PetOffice.slnx` Visual Studios ning vali käivitatavaks projektiks `PetOffice.WpfApp`.
+
+EF Core'i andmebaasi kasutamiseks tuleb esmalt rakendada allpool kirjeldatud migratsioonid.
+
+Rakenduse käivitamine EF Core'iga (vaikimisi):
+
+```powershell
+dotnet run --project PetOffice.WpfApp
+```
+
+Rakenduse käivitamine ADO.NET-iga:
+
+```powershell
+dotnet run --project PetOffice.WpfApp -- --ado
+```
+
+JSON-i ja XML-i kasutamiseks ei ole eraldi andmebaasi vaja.
+
+## 🏗️ Arhitektuur
+
+Projekt koosneb kahest põhiprojektist:
+
+| Projekt | Vastutus |
+| --- | --- |
+| `PetOffice.Core` | Domeenimudel, liidesed, repositooriumid, DTO-d ja analüüs |
+| `PetOffice.WpfApp` | Kasutajaliides, MVVM, salvestusteenused, EF Core ja DI |
+
+### Olulisemad komponendid
+
+| Komponent | Vastutus |
+| --- | --- |
+| `OfficePet` | Looma olek ja domeenireeglid |
+| `PetTypes` | Toetatud loomatüüpide ja repositooriumide register |
+| `OfficeWorld` | Maailma ja repositooriumide haldamine |
+| `Repository<T>` | Loomade hoidmine ja sündmuste haldamine |
+| `EnergyLevel` | Energia väärtusobjekt |
+| `WorldDtoMapper` | Maailma oleku teisendamine ja taastamine |
+| `IWorldStorage` | Ühine salvestusleping |
+| `PetOfficeDbContext` | EF Core'i andmebaasimudel |
+| `MainViewModel` | Kasutajaliidese olek ja käsud |
+
+Domeenimudel ei sõltu WPF-ist ega EF Core'ist.
 
 ## 💾 Maailma salvestamine ja taastamine
 
-Vaheleht **Storage** võimaldab salvestada sama maailma olekut kolmel viisil:
+Vahelehel **Storage** saab salvestada ja taastada maailma olekut kolme salvestusvaliku kaudu: JSON, XML ja LocalDB.
 
-- **JSON:** andmed salvestatakse kasutaja valitud `.json` faili.
-- **XML:** andmed salvestatakse kasutaja valitud `.xml` faili.
-- **LocalDB:** andmed salvestatakse SQL Server LocalDB andmebaasi ADO.NET-i abil.
+| Teostus | Tehnoloogia | Asukoht |
+| --- | --- | --- |
+| `JsonWorldStorage` | JSON | `.json` fail |
+| `XmlWorldStorage` | XML | `.xml` fail |
+| `EfCoreWorldStorage` | EF Core | `PetOfficeEfDb` |
+| `LocalDbWorldStorage` | ADO.NET | `PetOfficeDb` |
 
-Kõik kolm teostust kasutavad ühist `IWorldStorage` liidest ja `WorldDto` andmemudelit.
+Kõik teostused kasutavad ühist `IWorldStorage` liidest ning `WorldDto` ja `PetDto` andmemudeleid.
 
 ### Salvestatavad andmed
 
-Iga looma kohta säilitatakse:
-
-- unikaalne `Guid`-identifikaator (`Id`);
-- konkreetne tüüp (`Type`) ja nimi (`Name`);
+- unikaalne GUID-identifikaator (`Id`);
+- konkreetne loomatüüp (`Type`) ja nimi (`Name`);
 - kontorirühm (`GroupName`);
 - energia (`Energy`);
-- lõpetatud ülesannete arv (`TasksCompleted`);
+- tehtud ülesannete arv (`TasksCompleted`);
 - reaktsioonide arv (`ReactionsCount`);
-- repositooriumi tunnus (`RepositoryName`) faili-DTO-s.
+- repositooriumi tunnus (`RepositoryName`) DTO-s.
 
-Salvestamiseks kasutatakse `WorldDto` ja `PetDto` klasse, mitte WPF-aknaid, käske ega sündmuste tellimusi.
+WPF-aknaid, käske ega sündmuste tellimusi ei salvestata.
 
-Laadimisel luuakse DTO-de põhjal uuesti õiged loomatüübid ning taastatakse repositooriumide sündmuste seosed.
+Laadimisel kontrollitakse andmeid, taastatakse õiged loomatüübid ning jaotatakse need `OfficeWorld` abil vastavatesse repositooriumidesse. Samuti taastatakse sündmuste tellimused ja reaktsioonide seosed.
 
-Enne senise maailma asendamist loetakse ja kontrollitakse laaditud andmeid. Kui fail on vigane või selles olevad andmed on sobimatud, kuvatakse veateade ning senine maailm säilib.
+Kui andmete lugemine või valideerimine ebaõnnestub, kuvatakse veateade ning olemasolevat maailma ei asendata.
 
-### JSON ja XML kasutamine
+### Entity Framework Core ja TPH
 
-1. Lisa loomi, muuda nende energiat või tehtud ülesandeid ning kontorirühma.
-2. Ava **Storage** ja vajuta `Save JSON` või `Save XML`.
-3. Vali faili asukoht ning salvesta.
-4. Sulge rakendus ja käivita see uuesti.
-5. Vajuta `Load JSON` või `Load XML` ja vali salvestatud fail.
-6. Kontrolli taastatud loomade ID-sid, tüüpe, nimesid, muutuvaid välju ja rühmi.
+EF Core kasutab **Table-per-Hierarchy (TPH)** päriluse kaardistust.
 
-### LocalDB eeldused ja ühenduse seadistus
+Kõik seitse `OfficePet` alamklassi salvestatakse ühte `Pets` tabelisse. Diskriminaatori veerg `Type` määrab looma konkreetse tüübi, näiteks `CatManager` või `OwlSysAdmin`.
 
-LocalDB jaoks peab arvutis olema **Microsoft SQL Server Express LocalDB** ja kasutajal õigus kohalikku andmebaasi luua.
+TPH sobib PetOffice'i mudelile, sest kõigil loomatüüpidel on samad salvestatavad olekuväljad.
 
-Rakendus kasutab LocalDB eksemplari `(localdb)\MSSQLLocalDB` ning andmebaasi `PetOfficeDb`.
+```mermaid
+erDiagram
+    PetGroups ||--o{ Pets : contains
 
-Eksemplari olemasolu saab kontrollida Windowsi terminalis:
+    PetGroups {
+        string Name PK
+    }
+
+    Pets {
+        guid Id PK
+        string Type
+        string Name
+        string GroupName FK
+        int Energy
+        int TasksCompleted
+        int ReactionsCount
+    }
+```
+
+EF Core'i andmebaasis viitab `Pets.GroupName` tabeli `PetGroups` primaarvõtmele `Name`.
+
+ADO.NET-i andmebaasis kasutatakse rühmade sidumiseks arvulist `GroupId` välisvõtit.
+
+Mõlemas teostuses salvestatakse kogu maailm ühe transaktsioonina. Vea korral tühistatakse kinnitamata muudatused.
+
+## ⚙️ LocalDB seadistamine
+
+Mõlemad andmebaasiteostused kasutavad SQL Server LocalDB eksemplari `(localdb)\MSSQLLocalDB` ja Windowsi autentimist.
+
+LocalDB olemasolu kontrollimiseks:
 
 ```powershell
 sqllocaldb info
 sqllocaldb info MSSQLLocalDB
 ```
 
-Vajaduse korral saab olemasoleva eksemplari käivitada käsuga:
+Vajaduse korral saab eksemplari käivitada:
 
 ```powershell
 sqllocaldb start MSSQLLocalDB
 ```
 
-Kui `sqllocaldb` käsku ei leita, tuleb kontrollida LocalDB paigaldust ja PATH-i.
+Ühendusstringid asuvad failides:
 
-Ühendus kasutab Windowsi autentimist (`Trusted_Connection=True`).
+- `PetOffice.WpfApp/Data/DatabaseSettings.cs` — EF Core;
+- `PetOffice.WpfApp/Services/Storage/LocalDbWorldStorage.cs` — ADO.NET.
 
-Ühendusstringid asuvad failis:
+### EF Core'i migratsioonid
 
-`PetOffice.WpfApp/Services/Storage/LocalDbWorldStorage.cs`
+Käivita järgmised käsud lahenduse juurkaustas:
 
-Teise eksemplari kasutamiseks tuleb neid seal kohandada.
+```powershell
+dotnet tool restore
+dotnet ef database update --project PetOffice.WpfApp --startup-project PetOffice.WpfApp
+```
 
-### Andmebaasi ja tabelite loomine
+Olemasolevate migratsioonide vaatamiseks:
 
-`LocalDbWorldStorage` kontrollib esimesel andmebaasitoimingul, kas `PetOfficeDb` ja vajalikud tabelid on olemas, ning loob need vajaduse korral automaatselt.
+```powershell
+dotnet ef migrations list --project PetOffice.WpfApp --startup-project PetOffice.WpfApp
+```
 
-Eraldi SQL-skripti käsitsi käivitamine ei ole tavapäraseks esmakäivituseks vajalik.
+Migratsioonifailid asuvad kaustas `PetOffice.WpfApp/Data/Migrations/`.
 
-Andmebaasis on kaks seotud tabelit:
+EF Core'i andmebaasi skeemi hallatakse migratsioonidega. ADO.NET-i teostus loob oma andmebaasi ja tabelid vajaduse korral automaatselt.
 
-| Tabel | Olulisemad veerud | Otstarve |
-| --- | --- | --- |
-| `PetGroups` | `Id` (PK), `Name` (UNIQUE) | Kontorirühmad |
-| `Pets` | `Id` (PK, GUID), `Type`, `Name`, `Energy`, `TasksCompleted`, `ReactionsCount`, `GroupId` (FK) | Loomade olek ja rühmakuuluvus |
-
-`Pets.GroupId` viitab tabelile `PetGroups`.
-
-SQL-päringutes kasutatakse parameetreid. Salvestamisel asendatakse andmebaasi senine maailm ühe transaktsiooni sees; vea korral tehakse `Rollback`.
-
-### LocalDB kasutamine
-
-1. Ava rakenduses **Storage**.
-2. Vajuta `Save to LocalDB` ja kontrolli olekuteadet.
-3. Sulge rakendus ning käivita uuesti.
-4. Vajuta `Load from LocalDB`.
-5. Võrdle taastatud loomade ID-sid, tüüpe, olekuid ja kontorirühmi.
-
-**Märkus:** LocalDB on seotud kohaliku arvutiga. Andmebaasi sisu ei kandu GitHubi kaudu automaatselt teise arvutisse.
+**Märkus:** EF Core ja ADO.NET kasutavad eraldi andmebaase. Andmeid saab nende vahel üle kanda JSON- või XML-faili abil. LocalDB sisu ei kandu GitHubi kaudu automaatselt teise arvutisse.
 
 ### Dependency Injection
 
-`App.xaml.cs` registreerib JSON-i, XML-i ja LocalDB teostused sama `IWorldStorage` liidese all, kasutades eri võtmeid.
+`App.xaml.cs` registreerib salvestusteenused ühise `IWorldStorage` liidese all võtmetega `json`, `xml` ja `localdb`.
 
-`MainViewModel` saab vajalikud sõltuvused konstruktori kaudu.
+Rakenduse käivitamisel valitakse LocalDB jaoks EF Core'i või ADO.NET-i teostus. `MainViewModel` saab vajalikud sõltuvused konstruktori kaudu.
 
-Faili asukoha valimiseks kasutatakse eraldi `IFileDialogService` teenust. Lugemise ja kirjutamise I/O toimub salvestusteenustes, mitte kasutajaliidese koodis.
+EF Core kasutab `IDbContextFactory` liidest, et luua iga salvestus- või laadimistoimingu jaoks eraldi kontekst.
+
+## 🌿 SOLID ja DDD
+
+Projekti arhitektuuri refaktoreerimisel vähendati korduvat koodi ning eraldati komponentide vastutused.
+
+### SOLID
+
+Enne refaktoreerimist haldas `MainViewModel` seitset eraldi repositooriumi ning kasutas loomade lisamiseks, eemaldamiseks ja tegevuste käivitamiseks tüübipõhiseid `switch` plokke.
+
+Näide enne refaktoreerimist:
+
+```csharp
+case "CatManager":
+    var cat = new CatManager(NewPetName);
+    catRepository.Add(cat);
+    pet = cat;
+    break;
+```
+
+Pärast refaktoreerimist:
+
+```csharp
+OfficePet pet = officeWorld.Add(
+    SelectedRepository,
+    NewPetName);
+```
+
+- **SRP:** `OfficeWorld` haldab maailma, ViewModel kasutajaliidest ning salvestusteenused andmete salvestamist.
+- **OCP:** `PetTypes` võimaldab lisada toetatud loomatüüpe ilma maailma haldusloogikat ümber kirjutamata.
+- **DIP:** kasutatakse ühiseid `IWorldStorage` ja `IPetRepository` liideseid.
+- **DRY:** korduvad salvestus- ja laadimismeetodid on ühendatud universaalseteks meetoditeks.
+
+### Domain-Driven Design
+
+| Mõiste | Rakendamine |
+| --- | --- |
+| Entity | `OfficePet`, millel on unikaalne GUID |
+| Value Object | Muutumatu `EnergyLevel`, väärtusega 0–100 |
+| Aggregate Root | `OfficePet` |
+| Aggregate Boundary | Ühe looma identiteet ja olek |
+| Domain Rule | Energia peab jääma vahemikku 0–100 |
+
+Domeenimeetod `SpendEnergy()` kontrollib, kas loomal on tegevuse jaoks piisavalt energiat.
+
+`EnergyLevel` kaitseb energia lubatud väärtuste vahemikku. Domeenireegleid ei dubleerita ViewModel'is.
+
+`MainViewModel` ei sisalda SQL-päringuid ega EF Core'i konfiguratsiooni.
 
 ## 🧮 CPU Analysis
 
 Vahelehel **CPU Analysis** saab valida vähemalt kolm looma ja võrrelda kahte arvutusrežiimi:
 
 - **Sequential:** arvutused tehakse ükshaaval.
-- **Parallel:** arvutused käivitatakse `Task.Run()` abil ja nende lõppemist oodatakse `Task.WhenAll()`-iga.
+- **Parallel:** arvutused käivitatakse `Task.Run()` abil ning nende lõppemist oodatakse `Task.WhenAll()` abil.
 
 Mõlemas režiimis kasutatakse samu loomade oleku hetktõmmiseid (snapshot). Aega mõõdetakse `Stopwatch` abil.
 
-Raportis kuvatakse:
+Raportis kuvatakse looma nimi, staatus, tulemus, arvutuse kestus, mõlema režiimi koguaeg ja tulemuste võrdlus.
 
-- looma nimi;
-- staatus (`Success`, `Error` või `Cancelled`);
-- tulemus või veateade;
-- arvutuse kestus;
-- Sequential ja Parallel koguaeg;
-- mõlema režiimi tulemuste võrdlus.
-
-Kõik arvutused kasutavad ühist `CancellationToken`-it ning töötava analüüsi saab `Cancel` nupuga katkestada.
-
-Ühe objekti viga ei pea katkestama teiste objektide arvutusi.
-
-### CPU Analysis kasutamine
-
-1. Vali vähemalt kolm looma.
-2. Vali koormus `Small`, `Medium` või `Large`.
-3. Vajuta `Compare modes`, et käivitada Sequential ja Parallel arvutused.
-4. Töötava arvutuse saab peatada `Cancel` nupuga.
+Kasutaja saab valida koormuse `Small`, `Medium` või `Large`. Arvutusi saab katkestada `Cancel` nupuga, kasutades `CancellationToken`-it.
 
 ## ✅ Kontrollimine ja demonstreerimine
 
-Arenduse käigus on käsitsi kontrollitud CPU Analysis režiimide võrdlust, veakäsitlust ja katkestamist ning JSON-i, XML-i ja LocalDB salvestamist ja laadimist.
+Arenduse käigus kontrolliti projekti kompileerimist, migratsioonide rakendamist ning salvestusteenuste töötamist.
 
-**Enne töö esitamist tuleb läbi proovida kogu demonstratsioon:**
+Soovituslik demonstratsioon:
 
-1. Lisa loom, muuda tema olekut ja rühma ning salvesta JSON-i ja XML-i.
-2. Taaskäivita rakendus, laadi failid ning võrdle ID-sid, tüüpe ja muutuvaid välju.
-3. Käivita taastatud maailmas `CrazyAction` ning kontrolli reaktsioone ja kasutajaliidese toimimist.
-4. Proovi vigast või sobimatut faili ning kontrolli, et ilmuks arusaadav veateade ja senine maailm jääks alles.
-5. Salvesta LocalDB-sse, taaskäivita, taasta sama olek ning näita DI kaudu kasutatavaid salvestusteenuseid.
+1. Lisa erinevaid loomi, sealhulgas kaks sama tüüpi looma.
+2. Muuda nende energiat, olekut ja kontorirühmi.
+3. Salvesta maailm JSON-i, XML-i või LocalDB abil.
+4. Taaskäivita rakendus ja laadi salvestatud maailm.
+5. Kontrolli ID-sid, tüüpe, olekuvälju ja rühmakuuluvust.
+6. Käivita `CrazyAction` ning kontrolli taastatud reaktsioone.
+7. Proovi vigase faili laadimist.
+8. Kontrolli EF Core'i ja ADO.NET-i käivitusvalikuid.
+9. Võrdle CPU Analysis arvutusrežiime.
+
+Andmebaasimudeli vastavust viimasele migratsioonile saab kontrollida:
+
+```powershell
+dotnet ef migrations has-pending-model-changes --project PetOffice.WpfApp --startup-project PetOffice.WpfApp
+```
 
 ## 🤝 Git-koostöö
 
@@ -179,6 +298,10 @@ Anna lisas `ParrotReceptionist` alamklassi eraldi Git-harus.
 - [Issue #1](https://github.com/arinashishkova/PetOffice/issues/1)
 - [Pull Request #2](https://github.com/arinashishkova/PetOffice/pull/2)
 
+Arhitektuuri ja kasutajaliidese refaktoreerimine:
+
+- [Issue #7](https://github.com/arinashishkova/PetOffice/issues/7)
+
 ## 🤖 AI kasutamine
 
 Projekti tegemisel kasutati **ChatGPT-d** C#, WPF-i, MVVM-i, asünkroonse programmeerimise, andmete salvestamise ja GitHubi töövoo selgitamiseks, koodivigade leidmise ning parandamise abistamiseks ja README koostamise toetamiseks.
@@ -188,10 +311,11 @@ Lahendust kontrolliti Visual Studios ning funktsionaalsust testiti käsitsi.
 ## 🛠️ Tehnoloogiad
 
 - C# ja .NET 10
-- WPF ja MVVM
-- LINQ, sündmused ning `async` / `await`
+- WPF, XAML ja MVVM
+- LINQ, sündmused ja Async / Await
 - JSON ja XML
-- SQL Server LocalDB ja ADO.NET
-- `Microsoft.Data.SqlClient`
-- `Microsoft.Extensions.DependencyInjection`
+- SQL Server Express LocalDB
+- ADO.NET ja Entity Framework Core
+- Dependency Injection
+- SOLID ja DDD
 - Git ja GitHub
