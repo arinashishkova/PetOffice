@@ -58,52 +58,6 @@ namespace PetOffice.Core.Persistence
             return pets;
         }
 
-        // Restore the world and distribute pets into typed collections.
-        public static RestoredWorld FromDto(WorldDto world)
-        {
-            RestoredWorld result = new();
-
-            foreach (OfficePet pet in RestorePets(world))
-            {
-                switch (pet)
-                {
-                    case CatManager cat:
-                        result.Cats.Add(cat);
-                        break;
-
-                    case DogIntern dog:
-                        result.Dogs.Add(dog);
-                        break;
-
-                    case HamsterIT hamster:
-                        result.Hamsters.Add(hamster);
-                        break;
-
-                    case ParrotReceptionist parrot:
-                        result.Parrots.Add(parrot);
-                        break;
-
-                    case RabbitAccountant rabbit:
-                        result.Rabbits.Add(rabbit);
-                        break;
-
-                    case RaccoonBarista raccoon:
-                        result.Raccoons.Add(raccoon);
-                        break;
-
-                    case OwlSysAdmin owl:
-                        result.Owls.Add(owl);
-                        break;
-
-                    default:
-                        throw new InvalidDataException(
-                            $"Unsupported pet type: {pet.GetType().Name}");
-                }
-            }
-
-            return result;
-        }
-
         // Ensure that the persisted repository matches the pet type.
         private static void EnsureRepository(
             PetDto dto,

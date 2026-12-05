@@ -3,7 +3,7 @@ using PetOffice.Core.Models;
 
 namespace PetOffice.Core.Repositories
 {
-    public class Repository<T> : IRepository<T>
+    public class Repository<T> : IRepository<T>, IPetRepository
         where T : OfficePet
     {
         private readonly List<T> items = new();
@@ -99,6 +99,34 @@ namespace PetOffice.Core.Repositories
 
             return message;
         }
+
+
+        // Bridge the common repository interface to the typed implementation.
+        void IPetRepository.Add(OfficePet pet)
+        {
+            Add((T)pet);
+        }
+
+        bool IPetRepository.Remove(OfficePet pet)
+        {
+            return Remove((T)pet);
+        }
+
+        IEnumerable<OfficePet> IPetRepository.GetAll()
+        {
+            return GetAll();
+        }
+
+        void IPetRepository.ReplaceAll(IEnumerable<OfficePet> pets)
+        {
+            ReplaceAll(pets.Cast<T>());
+        }
+
+        string IPetRepository.PerformCrazyAction(OfficePet pet)
+        {
+            return PerformCrazyAction((T)pet);
+        }
+
 
 
         private void Subscribe(T item)

@@ -1,10 +1,14 @@
 ﻿
+using PetOffice.Core.Interfaces;
+using PetOffice.Core.Repositories;
+
 namespace PetOffice.Core.Models
 {
-    // Describes a supported pet type and its creation method.
+    // Describes a supported pet type and its factories.
     public sealed record PetTypeInfo(
         Type ClrType,
-        Func<string, OfficePet> Create)
+        Func<string, OfficePet> Create,
+        Func<IPetRepository> CreateRepository)
     {
         public string Name => ClrType.Name;
 
@@ -13,7 +17,8 @@ namespace PetOffice.Core.Models
         {
             return new PetTypeInfo(
                 typeof(T),
-                name => create(name));
+                name => create(name),
+                () => new Repository<T>());
         }
     }
 

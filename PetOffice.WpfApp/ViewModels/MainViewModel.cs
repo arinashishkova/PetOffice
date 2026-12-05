@@ -1,9 +1,9 @@
-﻿using System.Collections.ObjectModel;
+﻿
+using System.Collections.ObjectModel;
 using Microsoft.Extensions.DependencyInjection;
 using PetOffice.Core.Interfaces;
 using PetOffice.Core.Models;
 using PetOffice.Core.Persistence;
-using PetOffice.Core.Repositories;
 using PetOffice.WpfApp.Services;
 using PetOffice.WpfApp.Presentation;
 
@@ -11,14 +11,8 @@ namespace PetOffice.WpfApp.ViewModels
 {
     public partial class MainViewModel : ViewModelBase
     {
-        // Repositories for each pet type
-        private readonly Repository<CatManager> catRepository = new();
-        private readonly Repository<DogIntern> dogRepository = new();
-        private readonly Repository<HamsterIT> hamsterRepository = new();
-        private readonly Repository<ParrotReceptionist> parrotRepository = new();
-        private readonly Repository<RabbitAccountant> rabbitRepository = new();
-        private readonly Repository<RaccoonBarista> raccoonRepository = new();
-        private readonly Repository<OwlSysAdmin> owlRepository = new();
+        // Manage all typed repositories through the office world.
+        private readonly OfficeWorld officeWorld = new();
 
         private string selectedRepository = PetTypes.All[0].Name;
         private OfficePet? selectedPet;
@@ -33,22 +27,26 @@ namespace PetOffice.WpfApp.ViewModels
 
         public ObservableCollection<string> SortOptions { get; } = new()
         {
-            "Name A-Z", "Name Z-A", "Energy high to low", "Energy low to high"
+            "Name A-Z", "Name Z-A",
+            "Energy high to low", "Energy low to high"
         };
 
-        public IReadOnlyList<OfficeGroupOption> OfficeGroupOptions { get; } = new List<OfficeGroupOption>
-        {
-            new(OfficeGroups.PawformanceHub, AppIconPaths.PawformanceHub),
-            new(OfficeGroups.CreativeCorner, AppIconPaths.CreativeCorner),
-            new(OfficeGroups.TechDen, AppIconPaths.TechDen)
-        };
+        public IReadOnlyList<OfficeGroupOption> OfficeGroupOptions { get; } =
+            new List<OfficeGroupOption>
+            {
+                new(OfficeGroups.PawformanceHub, AppIconPaths.PawformanceHub),
+                new(OfficeGroups.CreativeCorner, AppIconPaths.CreativeCorner),
+                new(OfficeGroups.TechDen, AppIconPaths.TechDen)
+            };
 
-        // Pets currently shown in UI
+        // Pets currently shown in the UI.
         public ObservableCollection<OfficePet> VisiblePets { get; } = new();
+
         public LogEntryCollection Log { get; } = new();
 
-        // GroupBy result
+        // Summary of pets grouped by type.
         public ObservableCollection<string> Summary { get; } = new();
+
 
         public RelayCommand AddCommand { get; }
         public RelayCommand RemoveCommand { get; }
@@ -66,6 +64,7 @@ namespace PetOffice.WpfApp.ViewModels
             set
             {
                 if (selectedRepository == value) return;
+
                 selectedRepository = value;
                 OnPropertyChanged();
             }
@@ -77,8 +76,10 @@ namespace PetOffice.WpfApp.ViewModels
             set
             {
                 if (selectedPet == value) return;
+
                 selectedPet = value;
                 OnPropertyChanged();
+
                 UpdateSelectedPetState();
                 UpdateCommandStates();
             }
@@ -90,8 +91,10 @@ namespace PetOffice.WpfApp.ViewModels
             set
             {
                 if (newPetName == value) return;
+
                 newPetName = value;
                 OnPropertyChanged();
+
                 AddCommand.RaiseCanExecuteChanged();
             }
         }
@@ -102,8 +105,10 @@ namespace PetOffice.WpfApp.ViewModels
             set
             {
                 if (searchText == value) return;
+
                 searchText = value;
                 OnPropertyChanged();
+
                 RefreshVisiblePets();
             }
         }
@@ -114,8 +119,10 @@ namespace PetOffice.WpfApp.ViewModels
             set
             {
                 if (selectedSortOption == value) return;
+
                 selectedSortOption = value;
                 OnPropertyChanged();
+
                 RefreshVisiblePets();
             }
         }
@@ -125,7 +132,12 @@ namespace PetOffice.WpfApp.ViewModels
             get => SelectedPet?.GroupName;
             set
             {
-                if (SelectedPet is null || string.IsNullOrWhiteSpace(value) || SelectedPet.GroupName == value) return;
+                if (SelectedPet is null ||
+                    string.IsNullOrWhiteSpace(value) ||
+                    SelectedPet.GroupName == value)
+                {
+                    return;
+                }
 
                 OfficePet pet = SelectedPet;
                 string oldGroup = pet.GroupName;
@@ -133,7 +145,11 @@ namespace PetOffice.WpfApp.ViewModels
                 pet.ChangeGroup(value);
 
                 OnPropertyChanged();
-                Log.Insert(0, $"{pet.DisplayName} moved from {oldGroup} to {value}.", pet);
+
+                Log.Insert(
+                    0,
+                    $"{pet.DisplayName} moved from {oldGroup} to {value}.",
+                    pet);
 
                 RefreshOfficeGroupFilters();
                 filteredPetsView?.Refresh();
@@ -141,9 +157,12 @@ namespace PetOffice.WpfApp.ViewModels
         }
 
 
-        // Selected pet state
-        public string SelectedPetDisplayName => SelectedPet?.DisplayName ?? "No pet selected";
-        public string SelectedPetName => SelectedPet?.Name ?? "No pet selected";
+        // Selected pet information displayed in the details panel.
+        public string SelectedPetDisplayName =>
+            SelectedPet?.DisplayName ?? "No pet selected";
+
+        public string SelectedPetName =>
+            SelectedPet?.Name ?? "No pet selected";
 
         public string SelectedPetType => SelectedPet switch
         {
@@ -157,7 +176,8 @@ namespace PetOffice.WpfApp.ViewModels
             _ => ""
         };
 
-        public string SelectedPetIdText => SelectedPet is null ? "" : $"ID: {SelectedPet.Id:D}";
+        public string SelectedPetIdText =>
+            SelectedPet is null ? "" : $"ID: {SelectedPet.Id:D}";
 
         public string? SelectedPetIconPath => SelectedPet switch
         {
@@ -171,10 +191,17 @@ namespace PetOffice.WpfApp.ViewModels
             _ => null
         };
 
-        public int SelectedPetEnergy => SelectedPet?.Energy ?? 0;
-        public string SelectedPetEnergyText => $"{SelectedPet?.Energy ?? 0} / 100";
-        public string SelectedPetTasksText => $"Tasks completed: {SelectedPet?.TasksCompleted ?? 0}";
-        public string SelectedPetReactionsText => $"Reactions: {SelectedPet?.ReactionsCount ?? 0}";
+        public int SelectedPetEnergy =>
+            SelectedPet?.Energy ?? 0;
+
+        public string SelectedPetEnergyText =>
+            $"{SelectedPet?.Energy ?? 0} / 100";
+
+        public string SelectedPetTasksText =>
+            $"Tasks completed: {SelectedPet?.TasksCompleted ?? 0}";
+
+        public string SelectedPetReactionsText =>
+            $"Reactions: {SelectedPet?.ReactionsCount ?? 0}";
 
 
         public MainViewModel(
@@ -184,36 +211,57 @@ namespace PetOffice.WpfApp.ViewModels
             IFileDialogService fileDialogService,
             DatabaseStorageInfo databaseStorageInfo)
         {
+            // Receive storage dependencies through Dependency Injection.
             this.jsonStorage = jsonStorage;
             this.xmlStorage = xmlStorage;
             this.localDbStorage = localDbStorage;
             this.fileDialogService = fileDialogService;
             this.databaseStorageInfo = databaseStorageInfo;
 
-            AddCommand = new RelayCommand(AddPet, CanAddPet);
-            RemoveCommand = new RelayCommand(RemoveSelectedPet, () => SelectedPet is not null);
-            WorkCommand = new RelayCommand(Work, () => SelectedPet is not null);
-            CrazyCommand = new RelayCommand(PerformCrazyAction, () => SelectedPet is not null);
-            RestoreEnergyCommand = new RelayCommand(RestoreSelectedPetEnergy, () => SelectedPet is not null && SelectedPet.Energy < 100);
-            CommunicateCommand = new RelayCommand(Communicate, () => SelectedPet is ICommunicate);
-            CoffeeCommand = new RelayCommand(MakeCoffee, () => SelectedPet is IMakeCoffee);
-            FixCommand = new RelayCommand(FixComputer, () => SelectedPet is ITechSupport);
+            // Initialize the main pet commands.
+            AddCommand = new RelayCommand(
+                AddPet,
+                CanAddPet);
+
+            RemoveCommand = new RelayCommand(
+                RemoveSelectedPet,
+                () => SelectedPet is not null);
+
+            WorkCommand = new RelayCommand(
+                Work,
+                () => SelectedPet is not null);
+
+            CrazyCommand = new RelayCommand(
+                PerformCrazyAction,
+                () => SelectedPet is not null);
+
+            RestoreEnergyCommand = new RelayCommand(
+                RestoreSelectedPetEnergy,
+                () => SelectedPet is not null &&
+                      SelectedPet.Energy < EnergyLevel.MaxValue);
+
+            CommunicateCommand = new RelayCommand(
+                Communicate,
+                () => SelectedPet is ICommunicate);
+
+            CoffeeCommand = new RelayCommand(
+                MakeCoffee,
+                () => SelectedPet is IMakeCoffee);
+
+            FixCommand = new RelayCommand(
+                FixComputer,
+                () => SelectedPet is ITechSupport);
 
             InitializeAnalysis();
             InitializeStorage();
 
-            // Listen for reaction messages
-            catRepository.ReactionOccurred += Repository_ReactionOccurred;
-            dogRepository.ReactionOccurred += Repository_ReactionOccurred;
-            hamsterRepository.ReactionOccurred += Repository_ReactionOccurred;
-            parrotRepository.ReactionOccurred += Repository_ReactionOccurred;
-            rabbitRepository.ReactionOccurred += Repository_ReactionOccurred;
-            raccoonRepository.ReactionOccurred += Repository_ReactionOccurred;
-            owlRepository.ReactionOccurred += Repository_ReactionOccurred;
+            // Listen for reactions from all typed repositories.
+            officeWorld.ReactionOccurred += Repository_ReactionOccurred;
 
-            rabbitRepository.Add(new RabbitAccountant("Bunny"));
-            raccoonRepository.Add(new RaccoonBarista("Rocky"));
-            owlRepository.Add(new OwlSysAdmin("Hoot"));
+            // Create the initial office pets.
+            officeWorld.Add(nameof(RabbitAccountant), "Bunny");
+            officeWorld.Add(nameof(RaccoonBarista), "Rocky");
+            officeWorld.Add(nameof(OwlSysAdmin), "Hoot");
 
             RefreshVisiblePets();
             RefreshSummary();
@@ -221,35 +269,40 @@ namespace PetOffice.WpfApp.ViewModels
         }
 
 
-        private void Repository_ReactionOccurred(object? sender, ReactionEventArgs e)
+        // Display grouped reactions received from the office world.
+        private void Repository_ReactionOccurred(
+            object? sender,
+            ReactionEventArgs e)
         {
-            Log.InsertReactionGroup(0, e.Source, e.Reactors, e.Kind);
+            Log.InsertReactionGroup(
+                0,
+                e.Source,
+                e.Reactors,
+                e.Kind);
+
             UpdateSelectedPetState();
         }
 
-        private bool CanAddPet() => !string.IsNullOrWhiteSpace(NewPetName);
 
+        private bool CanAddPet() =>
+            !string.IsNullOrWhiteSpace(NewPetName);
+
+
+        // Create a pet through the central office world.
         private void AddPet()
         {
             try
             {
-                OfficePet pet;
-                switch (SelectedRepository)
-                {
-                    case "CatManager": var cat = new CatManager(NewPetName); catRepository.Add(cat); pet = cat; break;
-                    case "DogIntern": var dog = new DogIntern(NewPetName); dogRepository.Add(dog); pet = dog; break;
-                    case "HamsterIT": var hamster = new HamsterIT(NewPetName); hamsterRepository.Add(hamster); pet = hamster; break;
-                    case "ParrotReceptionist": var parrot = new ParrotReceptionist(NewPetName); parrotRepository.Add(parrot); pet = parrot; break;
-                    case "RabbitAccountant": var rabbit = new RabbitAccountant(NewPetName); rabbitRepository.Add(rabbit); pet = rabbit; break;
-                    case "RaccoonBarista": var raccoon = new RaccoonBarista(NewPetName); raccoonRepository.Add(raccoon); pet = raccoon; break;
-                    case "OwlSysAdmin": var owl = new OwlSysAdmin(NewPetName); owlRepository.Add(owl); pet = owl; break;
-                    default: return;
-                }
+                OfficePet pet = officeWorld.Add(
+                    SelectedRepository,
+                    NewPetName);
 
                 Log.Insert(0, $"Added: {pet.DisplayName}", pet);
+
                 RefreshVisiblePets();
                 RefreshSummary();
                 RefreshAnalysisPets();
+
                 SelectedPet = pet;
                 NewPetName = "";
             }
@@ -259,41 +312,38 @@ namespace PetOffice.WpfApp.ViewModels
             }
         }
 
+
+        // Remove the selected pet from its corresponding repository.
         private void RemoveSelectedPet()
         {
             if (SelectedPet is null) return;
 
             OfficePet pet = SelectedPet;
-            bool removed = pet switch
-            {
-                CatManager cat => catRepository.Remove(cat),
-                DogIntern dog => dogRepository.Remove(dog),
-                HamsterIT hamster => hamsterRepository.Remove(hamster),
-                ParrotReceptionist parrot => parrotRepository.Remove(parrot),
-                RabbitAccountant rabbit => rabbitRepository.Remove(rabbit),
-                RaccoonBarista raccoon => raccoonRepository.Remove(raccoon),
-                OwlSysAdmin owl => owlRepository.Remove(owl),
-                _ => false
-            };
 
-            if (!removed) return;
+            if (!officeWorld.Remove(pet)) return;
 
             Log.Insert(0, $"Removed: {pet.DisplayName}", pet);
+
             SelectedPet = null;
+
             RefreshVisiblePets();
             RefreshSummary();
             RefreshAnalysisPets();
         }
+
 
         private void Work()
         {
             if (SelectedPet is null) return;
 
             OfficePet pet = SelectedPet;
+
             try
             {
                 string message = pet.Work();
+
                 Log.Insert(0, message, pet);
+
                 RefreshAfterAction(pet);
             }
             catch (InvalidOperationException ex)
@@ -302,24 +352,18 @@ namespace PetOffice.WpfApp.ViewModels
             }
         }
 
+
+        // Perform the action through the repository to preserve reactions.
         private void PerformCrazyAction()
         {
             if (SelectedPet is null) return;
 
             OfficePet pet = SelectedPet;
+
             try
             {
-                string message = pet switch
-                {
-                    CatManager cat => catRepository.PerformCrazyAction(cat),
-                    DogIntern dog => dogRepository.PerformCrazyAction(dog),
-                    HamsterIT hamster => hamsterRepository.PerformCrazyAction(hamster),
-                    ParrotReceptionist parrot => parrotRepository.PerformCrazyAction(parrot),
-                    RabbitAccountant rabbit => rabbitRepository.PerformCrazyAction(rabbit),
-                    RaccoonBarista raccoon => raccoonRepository.PerformCrazyAction(raccoon),
-                    OwlSysAdmin owl => owlRepository.PerformCrazyAction(owl),
-                    _ => ""
-                };
+                string message =
+                    officeWorld.PerformCrazyAction(pet);
 
                 if (!string.IsNullOrWhiteSpace(message))
                 {
@@ -334,25 +378,33 @@ namespace PetOffice.WpfApp.ViewModels
             }
         }
 
+
         private void RestoreSelectedPetEnergy()
         {
             if (SelectedPet is null) return;
 
             OfficePet pet = SelectedPet;
+
             string message = pet.RestoreToFullEnergy();
+
             Log.Insert(0, message, pet);
+
             RefreshAfterAction(pet);
         }
+
 
         private void Communicate()
         {
             if (SelectedPet is not ICommunicate communicator) return;
 
             OfficePet pet = SelectedPet;
+
             try
             {
                 string message = communicator.Communicate();
+
                 Log.Insert(0, message, pet);
+
                 RefreshAfterAction(pet);
             }
             catch (InvalidOperationException ex)
@@ -360,16 +412,20 @@ namespace PetOffice.WpfApp.ViewModels
                 Log.Insert(0, ex.Message);
             }
         }
+
 
         private void MakeCoffee()
         {
             if (SelectedPet is not IMakeCoffee coffeeMaker) return;
 
             OfficePet pet = SelectedPet;
+
             try
             {
                 string message = coffeeMaker.MakeCoffee();
+
                 Log.Insert(0, message, pet);
+
                 RefreshAfterAction(pet);
             }
             catch (InvalidOperationException ex)
@@ -377,16 +433,20 @@ namespace PetOffice.WpfApp.ViewModels
                 Log.Insert(0, ex.Message);
             }
         }
+
 
         private void FixComputer()
         {
             if (SelectedPet is not ITechSupport techSupport) return;
 
             OfficePet pet = SelectedPet;
+
             try
             {
                 string message = techSupport.FixComputer();
+
                 Log.Insert(0, message, pet);
+
                 RefreshAfterAction(pet);
             }
             catch (InvalidOperationException ex)
@@ -395,49 +455,68 @@ namespace PetOffice.WpfApp.ViewModels
             }
         }
 
+
+        // Refresh the displayed state after a successful pet action.
         private void RefreshAfterAction(OfficePet pet)
         {
             RefreshVisiblePets();
+
             SelectedPet = pet;
+
             UpdateSelectedPetState();
             UpdateCommandStates();
+
             RefreshSummary();
             RefreshAnalysisPets();
         }
 
+
+        // Apply search and sorting to the current office pets.
         private void RefreshVisiblePets()
         {
             VisiblePets.Clear();
+
             IEnumerable<OfficePet> pets = GetAllPets();
 
             if (!string.IsNullOrWhiteSpace(SearchText))
             {
                 string search = SearchText.Trim();
-                pets = pets.Where(pet => pet.Name.Contains(search, StringComparison.OrdinalIgnoreCase));
+
+                pets = pets.Where(pet =>
+                    pet.Name.Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase));
             }
 
             pets = SelectedSortOption switch
             {
-                "Name Z-A" => pets.OrderByDescending(pet => pet.Name),
-                "Energy high to low" => pets.OrderByDescending(pet => pet.Energy),
-                "Energy low to high" => pets.OrderBy(pet => pet.Energy),
+                "Name Z-A" =>
+                    pets.OrderByDescending(pet => pet.Name),
+
+                "Energy high to low" =>
+                    pets.OrderByDescending(pet => pet.Energy),
+
+                "Energy low to high" =>
+                    pets.OrderBy(pet => pet.Energy),
+
                 _ => pets.OrderBy(pet => pet.Name)
             };
 
-            foreach (OfficePet pet in pets) VisiblePets.Add(pet);
+            foreach (OfficePet pet in pets)
+            {
+                VisiblePets.Add(pet);
+            }
         }
 
+
+        // Retrieve pets from all repositories through OfficeWorld.
         private IEnumerable<OfficePet> GetAllPets()
         {
-            return catRepository.GetAll().Cast<OfficePet>()
-                .Concat(dogRepository.GetAll())
-                .Concat(hamsterRepository.GetAll())
-                .Concat(parrotRepository.GetAll())
-                .Concat(rabbitRepository.GetAll())
-                .Concat(raccoonRepository.GetAll())
-                .Concat(owlRepository.GetAll());
+            return officeWorld.GetAll();
         }
 
+
+        // Update the summary of pets grouped by their concrete types.
         private void RefreshSummary()
         {
             Summary.Clear();
@@ -446,11 +525,19 @@ namespace PetOffice.WpfApp.ViewModels
                 .GroupBy(pet => pet.GetType().Name)
                 .OrderBy(group => group.Key);
 
-            foreach (var group in groups) Summary.Add($"{group.Key}: {group.Count()}");
+            foreach (var group in groups)
+            {
+                Summary.Add($"{group.Key}: {group.Count()}");
+            }
 
-            if (Summary.Count == 0) Summary.Add("No pets");
+            if (Summary.Count == 0)
+            {
+                Summary.Add("No pets");
+            }
         }
 
+
+        // Notify the UI about changes in the selected pet.
         private void UpdateSelectedPetState()
         {
             OnPropertyChanged(nameof(SelectedPetDisplayName));
@@ -465,6 +552,8 @@ namespace PetOffice.WpfApp.ViewModels
             OnPropertyChanged(nameof(SelectedPetType));
         }
 
+
+        // Update command availability according to the selected pet.
         private void UpdateCommandStates()
         {
             RemoveCommand.RaiseCanExecuteChanged();

@@ -1,8 +1,9 @@
 ﻿
-using System.IO;
+using PetOffice.Core.Models;
 using PetOffice.Core.Persistence;
 using PetOffice.Core.Persistence.Dto;
 using PetOffice.WpfApp.Services;
+using System.IO;
 
 namespace PetOffice.WpfApp.ViewModels
 {
@@ -156,19 +157,14 @@ namespace PetOffice.WpfApp.ViewModels
             return WorldDtoMapper.ToDto(GetAllPets());
         }
 
-        // Validate the entire world before replacing existing repositories.
+
+        // Validate the complete snapshot before replacing the current world.
         private void ApplyWorldDto(WorldDto world)
         {
-            RestoredWorld restored = WorldDtoMapper.FromDto(world);
+            IReadOnlyList<OfficePet> restoredPets =
+                WorldDtoMapper.RestorePets(world);
 
-            // Replace repositories only after successful validation.
-            catRepository.ReplaceAll(restored.Cats);
-            dogRepository.ReplaceAll(restored.Dogs);
-            hamsterRepository.ReplaceAll(restored.Hamsters);
-            parrotRepository.ReplaceAll(restored.Parrots);
-            rabbitRepository.ReplaceAll(restored.Rabbits);
-            raccoonRepository.ReplaceAll(restored.Raccoons);
-            owlRepository.ReplaceAll(restored.Owls);
+            officeWorld.ReplaceAll(restoredPets);
 
             // Refresh the UI after restoring the world.
             SelectedPet = null;
@@ -180,5 +176,6 @@ namespace PetOffice.WpfApp.ViewModels
             UpdateSelectedPetState();
             UpdateCommandStates();
         }
+
     }
 }
