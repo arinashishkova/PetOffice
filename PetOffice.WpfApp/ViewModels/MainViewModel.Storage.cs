@@ -26,6 +26,9 @@ namespace PetOffice.WpfApp.ViewModels
         public AsyncCommand SaveLocalDbCommand { get; private set; } = null!;
         public AsyncCommand LoadLocalDbCommand { get; private set; } = null!;
 
+        public IReadOnlyList<StorageCardItem> StorageCards { get; private set; } =
+            Array.Empty<StorageCardItem>();
+
         public string StorageStatus
         {
             get => storageStatus;
@@ -59,6 +62,35 @@ namespace PetOffice.WpfApp.ViewModels
 
             SaveLocalDbCommand = new AsyncCommand(() => SaveAsync(localDb));
             LoadLocalDbCommand = new AsyncCommand(() => LoadAsync(localDb));
+
+            // Reuse the existing commands in a single card template.
+            StorageCards = Array.AsReadOnly(new StorageCardItem[]
+            {
+                new(
+                    "JSON",
+                    "Save the complete office state to a JSON file or restore it later.",
+                    "/PetOffice.WpfApp;component/Assets/storage_json.png",
+                    "#FFF7EC",
+                    "Save JSON", "Load JSON",
+                    SaveJsonCommand, LoadJsonCommand),
+                new(
+                    "XML",
+                    "Save the complete office state to an XML file or restore it later.",
+                    "/PetOffice.WpfApp;component/Assets/storage_xml.png",
+                    "#F4F1FF",
+                    "Save XML", "Load XML",
+                    SaveXmlCommand, LoadXmlCommand),
+                new(
+                    "LocalDB",
+                    "Save or restore the complete office state using SQL Server LocalDB.",
+                    "/PetOffice.WpfApp;component/Assets/storage_localdb.png",
+                    "#EEF7FA",
+                    "Save to LocalDB", "Load from LocalDB",
+                    SaveLocalDbCommand, LoadLocalDbCommand,
+                    ProviderDescription: DatabaseStorageDescription,
+                    SaveMinWidth: 160,
+                    LoadMinWidth: 170)
+            });
         }
 
         // Save the current world using the selected storage implementation.
